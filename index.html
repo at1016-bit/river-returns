@@ -30,6 +30,7 @@ button:focus-visible,select:focus-visible,svg:focus-visible,summary:focus-visibl
 .mo{display:flex;font-size:13px;color:var(--soft)}.mo span{flex:1}
 .warn{border-left:4px solid var(--s2);padding:2px 0 2px 12px;margin:16px 0}a{color:inherit;text-underline-offset:3px}
 .big{font:800 46px/1 "Avenir Next Condensed","Avenir Next","Arial Narrow",sans-serif;margin:20px 0 4px}.big small{font-size:22px;font-weight:600}
+.ch{font-size:17px;margin:18px 0 2px}.read{min-height:27px;font-size:15px}.read b{font-size:22px;margin-right:4px}.step{display:grid;grid-template-columns:52px 1fr 52px;gap:10px;align-items:center}.step .plain{padding:0;font-size:26px;line-height:1}.step input{width:100%;accent-color:var(--deep);height:44px}input[type=date]{display:block;width:100%;min-height:48px;margin-top:3px;border:1px solid var(--line);border-radius:6px;background:var(--page);color:var(--ink);font:inherit;font-size:16px;padding:0 8px;-webkit-appearance:none;appearance:none}
 .tabs{display:flex;gap:clamp(9px,3vw,22px);margin:18px 0 16px;border-bottom:1px solid var(--line)}
 .tabs button{background:none;border:0;border-bottom:4px solid transparent;padding:10px 0;min-height:44px;font-weight:600;color:var(--soft)}
 .tabs button{white-space:nowrap;font-size:clamp(15px,4.3vw,17px)}
@@ -97,7 +98,7 @@ details p{margin:0 0 10px}
 <p>Fish trucked between hatcheries are counted once, where they were first trapped. WDFW's weekly PDF counts them again at each stop, so its totals can be higher. A fish released back into the river can be counted again if it's trapped again.</p>
 <p>Seasons start in 2004, because earlier records often list the same fish under two facilities. Fish held as broodstock are left out.</p>
 <p>A typical season is the middle value of the ten seasons before the current one, skipping any without trap records. All counts are preliminary, and WDFW revises them.</p>
-<p>Source: Washington Department of Fish and Wildlife, Hatchery Adult Salmon Returns, data.wa.gov. River flow: U.S. Geological Survey, waterdata.usgs.gov. This is not a government app.</p>
+<p>Source: Washington Department of Fish and Wildlife, Hatchery Adult Salmon Returns, data.wa.gov. River flow: U.S. Geological Survey, waterdata.usgs.gov. Forecasts: National Weather Service, water.noaa.gov. This is not a government app.</p>
 </details>
 </div>
 </main>
@@ -164,6 +165,11 @@ const GAUGES={"Nooksack River":["12210700","North Cedarville"],"Samish River":["
 "Kalama River":["14223500","below Italian Creek",{old:"1946 to 1982",live:"https://www.licor.cloud/dashboards/public/4c98589d-ef81-4d4f-9573-bc6062d4aae0/true?filters=%7B%22davra-timeselector%22:%7B%22type%22:%22relative%22,%22unit%22:%22weeks%22,%22value%22:1,%22live%22:false%7D%7D"}],
 "Lewis River":["14220500","Ariel, below Merwin Dam",{dam:"Merwin Dam"}],"Washougal River":["14143500","near Washougal",{old:"1944 to 1981"}],"Columbia at Hanford Reach":["12472800","below Priest Rapids Dam",{dam:"Priest Rapids Dam"}],
 "Wenatchee River":["12459000","Peshastin"],"Columbia at Wells Dam":["12450700","below Wells Dam",{daily:1,dam:"Wells Dam"}],"Snake River":["13334300","near Anatone, above Lewiston"],"Tucannon River":["13344500","near Starbuck"],"Touchet River":["14016820","near Waitsburg"],"Grande Ronde River":["13333000","Troy, Oregon"]};
+/* National Weather Service forecast points. A second point is the backup when the first has no current forecast: [id, place, note] */
+const FORECAST={"Nooksack River":"NRKW1","Samish River":"SMRW1","Skagit River":"CONW1","Stillaguamish River":"ARGW1","Skykomish River":"GLBW1","Snoqualmie River":"CRNW1","Cedar River":"RNTW1","Issaquah Creek":"ISSW1","Green River (Duwamish)":"AUBW1",
+"Puyallup River":"PUYW1","Skokomish River":"SRPW1","Dungeness River":"DRSW1","Elwha River":"ELWW1","Wynoochee River":"MNSW1","Satsop River":"SATW1","Skookumchuck River":"BCDW1","Willapa River":"WILW1","Naselle River":"NASW1","Cowlitz River":"MAYW1",
+"Toutle River":"TOTW1","Lewis River":"MERW1","Columbia at Hanford Reach":"PRDW1","Wenatchee River":"PESW1","Snake River":"ANAW1","Grande Ronde River":"TRYO3"};
+const BACKUP={"Lewis River":["LRWW1","Woodland","There's no current forecast at Ariel, so this shows river height at Woodland. The tide moves it up and down there, so watch the overall trend."]};
 const SKIP=/BROODSTOCK/;
 /* key, label, month the season starts, options: x = season spans two years, odd = mainly odd years, lake = not a river fishery */
 const RUNS=[["Chinook|Spring","Spring Chinook",2],["Chinook|Summer","Summer Chinook",3],["Chinook|Fall","Fall Chinook",5],
@@ -178,7 +184,7 @@ const FIRST=2004,API="https://data.wa.gov/resource/9q4e-xhag.json",MON=["January
 const $=i=>document.getElementById(i),DAY=864e5,fmt=n=>Math.round(n).toLocaleString("en-US");
 const utc=(y,m,d)=>Date.UTC(y,m-1,d),dstr=(t,y)=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC",...(y?{year:"numeric"}:{})});
 const today=()=>{const n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())};let TODAY=today(),E=[],loaded=0;
-let D=[],LAST=0,G={},C={},job=0,S={run:"Coho|Type S",origin:null,go:null,goM:0,rep:0,fr:"90",fy:0,trap:"",jacks:false,mode:"week",slots:[],all:false,from:0,to:0};
+let D=[],LAST=0,G={},C={},job=0,S={run:"Coho|Type S",origin:null,go:null,goM:0,rep:0,fr:"7",fy:0,ca:"",cb:"",cust:null,ft:null,pin:null,trap:"",jacks:false,mode:"week",slots:[],all:false,from:0,to:0};
 
 function pack(rows,V){return rows.map(r=>{const t=r.trapsite||r.facility;if(SKIP.test(t))return null;const p=V.traps.find(x=>x[0].test(t));if(!p)return null;const k=r.species+"|"+(r.run||"NA");
  return[Date.parse(r.date.slice(0,10)+"T00:00Z")/DAY,ALIAS[k]||k,/^HATCH/.test(r.origin)?"H":/^WILD/.test(r.origin)?"W":"U",p[1],+r.a||0,+r.j||0]}).filter(Boolean)}
@@ -262,13 +268,17 @@ const pick=k=>{S.run=k;S.origin=null;S.slots=[];S.trap="";S.from=S.to=0;tab="cmp
 /* ---------- River flow (U.S. Geological Survey) ---------- */
 const USGS="https://api.waterdata.usgs.gov/",FL={};
 const getJ=async u=>{const r=await fetch(USGS+u);if(!r.ok)throw Error(r.status===429?"The flow site is busy":"The flow site answered with error "+r.status);return r.json()};
-const items=(c,id,q)=>getJ(`ogcapi/v0/collections/${c}/items?f=json&skipGeometry=true&monitoring_location_id=USGS-${id}&${q}`).then(j=>j.features.map(f=>[Date.parse(f.properties.time),parseFloat(f.properties.value)]).filter(x=>!isNaN(x[1])).sort((a,b)=>a[0]-b[0]));
+const items=(c,id,q)=>getJ(`ogcapi/v0/collections/${c}/items?f=json&skipGeometry=true&monitoring_location_id=USGS-${id}&${q}`).then(j=>{const m=/limit=(\d+)/.exec(q);if(m&&j.features.length>=+m[1])throw Error("Too many readings");return j}).then(j=>j.features.map(f=>[Date.parse(f.properties.time),parseFloat(f.properties.value)]).filter(x=>!isNaN(x[1])).sort((a,b)=>a[0]-b[0]));
 const iso=t=>new Date(t).toISOString().slice(0,10);
 /* backup: the older USGS service, used when the newer one is busy or down */
-async function older(kind,id,a,b){const r=await fetch(`https://waterservices.usgs.gov/nwis/${kind}/?format=json&sites=${id}&${kind==="dv"?"parameterCd=00060&statCd=00003":"parameterCd=00060,00065"}&startDT=${iso(a)}&endDT=${iso(b)}`);if(!r.ok)throw Error("The flow site is busy or down");
+async function older(kind,id,a,b,par="00060"){const r=await fetch(`https://waterservices.usgs.gov/nwis/${kind}/?format=json&sites=${id}&${kind==="dv"?`parameterCd=${par}&statCd=00003`:"parameterCd=00060,00065"}&startDT=${iso(a)}&endDT=${iso(b)}`);if(!r.ok)throw Error("The flow site is busy or down");
  const o={};for(const t of(await r.json()).value.timeSeries)o[t.variable.variableCode[0].value]??=t.values[0].value.map(v=>[Date.parse(kind==="dv"?v.dateTime.slice(0,10)+"T00:00Z":v.dateTime),parseFloat(v.value)]).filter(x=>x[1]>-99999);return o}
-const dailyFlow=(id,a,b)=>items("daily",id,`parameter_code=00060&statistic_id=00003&limit=1000&properties=time,value&time=${iso(a)}/${iso(b)}`).catch(()=>older("dv",id,a,b).then(o=>o["00060"]||[]));
-const weekFlow=(id,now)=>Promise.all([items("continuous",id,`parameter_code=00060&limit=1000&properties=time,value&time=${new Date(now-8*DAY).toISOString().slice(0,19)}Z/${new Date(now).toISOString().slice(0,19)}Z`),items("latest-continuous",id,"parameter_code=00065")]).catch(()=>older("iv",id,now-8*DAY,now+DAY).then(o=>[o["00060"]||[],o["00065"]||[]]));
+const dailyFlow=(id,a,b)=>items("daily",id,`parameter_code=00060&statistic_id=00003&limit=10000&properties=time,value&time=${iso(a)}/${iso(b)}`).catch(()=>older("dv",id,a,b).then(o=>o["00060"]||[]));
+const dailyFeet=(id,a,b)=>items("daily",id,`parameter_code=00065&statistic_id=00003&limit=10000&properties=time,value&time=${iso(a)}/${iso(b)}`).catch(()=>older("dv",id,a,b,"00065").then(o=>o["00065"]||[]));
+/* every reading, usually 15 minutes apart: [flow, height] */
+const instant=(id,a,b)=>{const span=`${new Date(a).toISOString().slice(0,19)}Z/${new Date(b).toISOString().slice(0,19)}Z`,g=c=>items("continuous",id,`parameter_code=${c}&limit=10000&properties=time,value&time=${span}`);
+ return Promise.all([g("00060"),g("00065")]).catch(()=>older("iv",id,a,b+DAY).then(o=>["00060","00065"].map(c=>(o[c]||[]).filter(x=>x[0]>=a&&x[0]<=b))))};
+const weekFlow=(id,now)=>instant(id,now-8*DAY,now);
 async function normals(id){const j=await getJ(`statistics/v0/observationNormals?monitoring_location_id=USGS-${id}&parameter_code=00060&computation_type=percentile`),n={};
  const sets=(j.features?.[0]?.properties.data||[]).sort((a,b)=>b.values[0].sample_count-a.values[0].sample_count);let yrs=0;
  for(const v of sets[0]?.values||[]){if(!/^\d\d-\d\d$/.test(v.time_of_year)||!v.percentiles)continue;const g=p=>{const x=parseFloat(v.values[v.percentiles.indexOf(p)]);return isNaN(x)?null:x};n[v.time_of_year]=["10","25","50","75","90"].map(g);yrs=Math.max(yrs,v.sample_count)}
@@ -277,6 +287,58 @@ async function olderNormals(id){const r=await fetch(`https://waterservices.usgs.
  const L=(await r.text()).split(/\r?\n/).filter(l=>l&&l[0]!=="#").map(l=>l.split("\t")),h=L[0]||[],c=k=>h.indexOf(k),n={};let yrs=0;
  for(const x of L.slice(2)){const k=x[c("month_nu")].padStart(2,"0")+"-"+x[c("day_nu")].padStart(2,"0"),y=+x[c("count_nu")]||0;if(n[k]&&n[k].y>=y)continue;n[k]=["p10_va","p25_va","p50_va","p75_va","p90_va"].map(f=>{const v=parseFloat(x[c(f)]);return isNaN(v)?null:v});n[k].y=y;yrs=Math.max(yrs,y)}
  if(!Object.keys(n).length)throw Error("No normals found");return{n,yrs}}
+const NWS="https://api.water.noaa.gov/nwps/v1/gauges/",nwsPage=l=>"https://water.noaa.gov/gauges/"+l.toLowerCase();
+async function forecastAt(lid){const get=async u=>{const r=await fetch(NWS+u);if(!r.ok)throw Error("The forecast site answered with error "+r.status);return r.json()};
+ const[j,g]=await Promise.all([get(lid+"/stageflow/forecast"),get(lid).catch(()=>null)]),pu=j.primaryUnits,ok=v=>typeof v==="number"&&v>-900;
+ const P=(j.data||[]).map(d=>{const a=pu==="kcfs"?d.primary:d.secondary,b=pu==="ft"?d.primary:d.secondary;return[Date.parse(d.validTime),ok(a)&&(pu==="kcfs"||j.secondaryUnits==="kcfs")?a*1e3:null,ok(b)&&(pu==="ft"||j.secondaryUnits==="ft")?b:null]}).filter(x=>x[1]!==null||x[2]!==null).sort((a,b)=>a[0]-b[0]);
+ const m=g&&g.flood&&g.flood.categories&&g.flood.categories.minor||{};return{lid,P,issued:Date.parse(j.issuedTime),fs:m.stage>0?m.stage:null,ff:m.flow>0?m.flow:null}}
+async function loadForecast(V){
+ const lid=FORECAST[V.name];if(!lid)return;const F=FL["fc"+lid]??={};if(F.busy||(F.at&&Date.now()-F.at<18e5))return;F.busy=1;F.err="";
+ if(!F.d)try{const k=await store("readonly",s=>s.get("fc"+lid));if(k)F.d=k}catch(e){}
+ const fresh=d=>d.P.some(x=>x[0]>Date.now()+6*36e5);
+ try{let d=await forecastAt(lid);if(!fresh(d)&&BACKUP[V.name]){const b=await forecastAt(BACKUP[V.name][0]).catch(()=>null);if(b&&fresh(b))d={...b,alt:1}}F.d=d;store("readwrite",s=>s.put(d,"fc"+lid)).catch(()=>{})}
+ catch(e){F.err=e instanceof TypeError?"The forecast site didn't respond":e.message}
+ F.at=Date.now();F.busy=0;if(tab==="flow"&&RIVER===V)drawFlow()}
+function drawForecast(F){
+ const lid=FORECAST[RIVER.name];if(!lid)return[];loadForecast(RIVER);const K=FL["fc"+lid]||{},d=K.d,now=Date.now(),kids=[el("h2",{},"Forecast")];
+ const link=l=>el("a",{href:nwsPage(l),target:"_blank",rel:"noopener"},`National Weather Service forecast ${l}`);
+ const up=d?d.P.filter(x=>x[0]>now):[];
+ if(up.length<2){kids.push(el("p",{},K.err?K.err+".":d||K.at?"There's no current forecast for this river.":"Loading the forecast…"),el("p",{class:"soft"},"Source: ",link(lid)));return kids}
+ const i=up.some(x=>x[1]!==null)?1:2,u=i===1?"cfs":"ft",f=v=>i===1?fmt(v):v.toFixed(1),Q=up.filter(x=>x[i]!==null),day=t=>new Date(t).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+ const hi=Q.reduce((a,b)=>b[i]>a[i]?b:a),lo=Q.reduce((a,b)=>b[i]<a[i]?b:a),end=Q.at(-1),cur=i===1&&F&&F.q&&now-F.q[0]<6*36e5?F.q[1]:Q[0][i];
+ const r2=v=>{if(i===2)return v.toFixed(1);const k=10**Math.max(0,Math.floor(Math.log10(Math.max(1,v)))-1);return fmt(Math.round(v/k)*k)};
+ let say;if(d.alt)say=`Between ${r2(lo[i])} and ${r2(hi[i])} ft through ${day(end[0])}`;
+ else if(hi[i]>cur*(i===1?1.1:1.02))say=`Rising to about ${r2(hi[i])} ${u} by ${day(hi[0])}`+(end[i]<hi[i]*(i===1?.9:.98)?`, then dropping to ${r2(end[i])} by ${day(end[0])}`:"");
+ else if(lo[i]<cur*(i===1?.9:.98))say=`Dropping to about ${r2(lo[i])} ${u} by ${day(lo[0])}`+(end[i]>lo[i]*(i===1?1.1:1.02)?`, then rising to ${r2(end[i])} by ${day(end[0])}`:"");
+ else say=`Steady near ${r2(cur)} ${u} through ${day(end[0])}`;
+ kids.push(el("p",{class:"lead",style:"margin-top:4px"},say));
+ if(d.alt)kids.push(el("p",{},BACKUP[RIVER.name][2]));
+ if(Q.some(x=>d.fs&&x[2]!==null&&x[2]>=d.fs||d.ff&&x[1]!==null&&x[1]>=d.ff))kids.push(el("p",{class:"warn"},"This forecast reaches flood level. Check the National Weather Service before going near the river."));
+ if(now-d.issued>36*36e5)kids.push(el("p",{class:"warn"},`This forecast is from ${day(d.issued)}, so it may be out of date.`));
+ kids.push(forecastChart(F,Q,i,u,f,d.alt));
+ const by={};for(const x of Q){const k=new Date(x[0]).toDateString();(by[k]??=[]).push(x)}
+ kids.push(el("details",{style:"margin-top:0"},el("summary",{},"See each day"),el("table",{class:"wk"},el("thead",{},el("tr",{},el("th",{},"Day"),el("th",{},"Low"),el("th",{},"High"))),el("tbody",{},...Object.values(by).map(L=>{const v=L.map(x=>x[i]);return el("tr",{},el("td",{},day(L[0][0])),el("td",{},f(Math.min(...v))+" "+u),el("td",{},f(Math.max(...v))+" "+u))})))));
+ kids.push(el("p",{class:"soft",style:"margin-top:10px"},"Source: ",link(d.lid),`${d.alt?" at "+BACKUP[RIVER.name][1]:""}, issued ${new Date(d.issued).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}. The later days are less certain.`,d.alt?el("span",{}," Also see ",link(lid),"."):null));
+ return kids}
+function forecastChart(F,Q,i,u,f,alt){
+ const now=Date.now(),past=i===1&&F&&F.wk?F.wk.filter(p=>p[0]>=now-3*DAY):[],x0=past.length?now-3*DAY:Q[0][0],x1=Q.at(-1)[0],band=[];
+ if(i===1&&F&&F.nm)for(let t=Math.floor(x0/DAY)*DAY;t<=x1+DAY;t+=DAY){const n=nd(F,t);if(n&&n[1]!=null&&n[3]!=null)band.push([Math.max(x0,Math.min(x1,t)),n[1],n[2],n[3]])}
+ const all=[...past.map(p=>p[1]),...Q.map(x=>x[i]),...band.map(b=>b[3])];let mx=Math.max(...all),mn=i===1?0:Math.min(...all);
+ if(i===2){const pad=Math.max(.5,(mx-mn)*.15);mx+=pad;mn=Math.max(0,mn-pad)}
+ const raw=(mx-mn)/3||1,p10=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(k=>k*p10).find(k=>(mx-mn)/k<=4)||10*p10,bot=Math.floor(mn/st+1e-9)*st,top=Math.ceil(mx/st-1e-9)*st;
+ const X=t=>PL+(t-x0)/(x1-x0)*(W-PL-PR),Y=v=>H-24-(v-bot)/(top-bot)*(H-36),line=P=>P.map((p,k)=>(k?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join("");
+ let g="";for(let v=bot;v<=top+st/2;v+=st)g+=`<line x1="${PL}" x2="${W-PR}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${PL-6}" y="${Y(v)+4}" text-anchor="end">${i===2?+v.toFixed(1):v>=1e4?v/1e3+"k":fmt(v)}</text>`;
+ if(band.length>1)g+=`<path d="M${band.map(b=>X(b[0]).toFixed(1)+" "+Y(b[3]).toFixed(1)).join("L")}L${[...band].reverse().map(b=>X(b[0]).toFixed(1)+" "+Y(b[1]).toFixed(1)).join("L")}Z" fill="var(--typ)"/>`;
+ const d0=new Date(x0);for(let k=past.length?1:2;k<20;k+=3){const t=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+k,0).getTime();if(t>x1-1.2*DAY)break;g+=`<text x="${X(t).toFixed(1)}" y="${H-5}">${new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric"})}</text>`}
+ if(past.length)g+=`<line x1="${X(now)}" x2="${X(now)}" y1="8" y2="${H-24}" stroke="var(--ink)" stroke-width="1.5"/><path d="${line(past)}" fill="none" stroke="var(--s1)" stroke-width="2.25" stroke-linejoin="round"/>`;
+ const fc=Q.map(x=>[x[0],x[i]]);if(past.length)fc.unshift(past.at(-1));
+ g+=`<path d="${line(fc)}" fill="none" stroke="var(--s2)" ${alt?'stroke-width="1.5"':'stroke-width="2.5" stroke-dasharray="6 4"'} stroke-linejoin="round"/><g id="ccur"></g>`;
+ const h=document.createElement("div");h.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" tabindex="0" aria-label="Forecast ${i===1?"river flow in cubic feet per second":"river height in feet"}. The list below has each day.">${g}</svg>`;const svg=h.firstChild,tip=el("div",{class:"ctip soft",style:"min-height:52px;padding:4px 0"},"Touch the chart to read a time."),pts=[...past.map(p=>[p[0],p[1],0]),...Q.map(x=>[x[0],x[i],1])];let at=null;
+ const show=k=>{at=k=Math.max(0,Math.min(pts.length-1,k));const p=pts[k];svg.querySelector("#ccur").innerHTML=`<line x1="${X(p[0])}" x2="${X(p[0])}" y1="8" y2="${H-24}" stroke="var(--soft)"/><circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="var(${p[2]?"--s2":"--s1"})" stroke="var(--card)" stroke-width="2"/>`;
+  tip.replaceChildren(el("div",{},new Date(p[0]).toLocaleString("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric"})),el("span",{style:"color:var(--ink)"},el("b",{style:"font-size:17px"},f(p[1]))," "+u+(p[2]?" forecast":" measured")))};
+ const mv=e=>{const r=svg.getBoundingClientRect(),t=x0+((e.clientX-r.left)/r.width*W-PL)/(W-PL-PR)*(x1-x0);let b=0;pts.forEach((p,k)=>{if(Math.abs(p[0]-t)<Math.abs(pts[b][0]-t))b=k});show(b)};svg.onpointerdown=mv;svg.onpointermove=mv;svg.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();show((at??past.length)+d)}};
+ const key=(c,t,x)=>el("span",{},el("i",{style:`border-color:${c};${x||""}`}),t);
+ return el("div",{class:"panel",style:"margin-top:10px"},el("div",{class:"legend",style:"margin-top:0"},past.length?key("var(--s1)","Last 3 days"):null,key("var(--s2)",i===1?"Forecast":`Forecast height, ${alt?"Woodland":"feet"}`,alt?"":"border-top-style:dashed"),band.length>1?el("span",{},el("i",{class:"b",style:"border-top:0"}),"Normal range"):null),svg,tip)}
 async function loadFlow(V){
  const G=GAUGES[V.name];if(!G)return;const[id,,o={}]=G,F=FL[id]??={yr:{}};if(F.busy||(F.at&&Date.now()-F.at<9e5&&!F.err))return;F.busy=1;F.err="";
  if(!F.nm)try{const k=await store("readonly",s=>s.get("flow"+id));if(k)Object.assign(F,k,{busy:1,err:""})}catch(e){}
@@ -284,8 +346,8 @@ async function loadFlow(V){
  try{const now=Date.now(),jobs=[];
   if(!F.nm||now-F.nmAt>60*DAY)jobs.push(normals(id).catch(()=>olderNormals(id)).then(x=>{F.nm=x.n;F.yrs=x.yrs;F.nmAt=now}));
   if(!o.old){jobs.push(dailyFlow(id,TODAY-372*DAY,TODAY).then(x=>F.day=x));
-   if(!o.daily)jobs.push(weekFlow(id,now).then(([w,h])=>{F.q=w.at(-1)||null;F.h=h.at(-1)||null;F.wk=w.filter((_,i)=>i%2===0||i===w.length-1)}))}
-  await Promise.all(jobs);F.at=now;const{nm,yrs,nmAt,day,q,h,wk,at}=F;store("readwrite",s=>s.put({nm,yrs,nmAt,day,q,h,wk,at},"flow"+id)).catch(()=>{})}
+   if(!o.daily)jobs.push(weekFlow(id,now).then(([w,h])=>{F.q=w.at(-1)||null;F.h=h.at(-1)||null;F.wk=w;F.wh=h}))}
+  await Promise.all(jobs);F.at=now;if(F.rg)delete F.rg["30"];const{nm,yrs,nmAt,day,q,h,wk,wh,at}=F;store("readwrite",s=>s.put({nm,yrs,nmAt,day,q,h,wk,wh,at},"flow"+id)).catch(()=>{})}
  catch(e){F.err=(e instanceof TypeError?"The flow site didn't respond":e.message)}
  F.busy=0;if(tab==="flow"&&RIVER===V)drawFlow()}
 async function loadYear(id,y){const F=FL[id],end=pastDay(y);F.yr[y]="wait";try{F.yr[y]=await dailyFlow(id,end-372*DAY,end)}catch(e){delete F.yr[y];S.fy=0;F.err="Couldn't load that year"}if(tab==="flow")drawFlow()}
@@ -309,14 +371,74 @@ function drawFlow(){
   if(o.live)kids.push(el("p",{class:"warn"},el("a",{href:o.live,target:"_blank",rel:"noopener"},`Open the live ${RIVER.name} gauge`)," for today's flow, then compare it with these numbers. That gauge may sit at a different spot, so treat it as a rough guide."))}
  if(F.err)kids.push(el("p",{class:"warn"},F.err+". "+(cur||n?"Showing the last saved numbers.":"Connect to the internet and try again.")),el("button",{class:"plain",onclick:()=>{F.at=0;drawFlow()}},"Try again"));
  if(!F.nm&&!F.day&&!F.err)kids.push(el("p",{class:"ask"},"Loading river flow…"));
- if(F.nm||F.day){
-  const rg=o.old?null:seg([["7","Week"],["90","3 months"],["365","Year"]].filter(r=>r[0]!=="7"||F.wk&&F.wk.length>5),S.fr,k=>S.fr=k,"Time span");
-  const fy=TODAY-0,first=1950,Yn=new Date(TODAY).getUTCFullYear();
-  const cmp=o.old||S.fr==="7"||!F.day||!F.day.length?null:el("label",{class:"f",style:"margin-top:12px"},"Compare with",el("select",{onchange:e=>{S.fy=+e.target.value;if(S.fy&&!F.yr[S.fy])loadYear(id,S.fy);drawFlow()}},el("option",{value:0},"Normal only"),...Array.from({length:Yn-1-first+1},(_,i)=>Yn-1-i).map(y=>el("option",{value:y,selected:S.fy===y},"Same dates in "+(S.fr==="365"?`${y-1}–${String(y).slice(2)}`:y)))));
-  kids.push(flowChart(F,o,rg,cmp))}
+ kids.push(...drawForecast(F));if(F.nm||F.day)kids.push(el("h2",{},o.old?"Through the year":"Flow and height"));
+ if(o.old&&F.nm&&S.fr!=="c")kids.push(flowChart(F,o,seg([["365","Typical year"],["c","Custom"]],"365",k=>S.fr=k,"Time span"),null));else if(F.nm||F.day||F.wk)kids.push(rangeView(F,id,o));
  if(o.dam)kids.push(el("p",{class:"soft",style:"margin-top:14px"},`Flow here depends mostly on releases from ${o.dam}, so it can change quickly without rain.`));
  kids.push(el("p",{class:"soft",style:"margin-top:14px"},"From ",src,F.yrs?`, with normals from up to ${F.yrs} years of daily averages`:"",o.old?".":". Current readings are provisional. Don't use them to judge whether it's safe to wade or boat."));
  box.replaceChildren(...kids)}
+/* ---------- Flow and height charts for a chosen range ---------- */
+const PT="America/Los_Angeles",MAXC=20*366;
+async function loadRange(F,id,key,a,b,fine){
+ const G=F.rg??={};if(G[key])return;G[key]={busy:1};
+ try{let q,h,step="fine",note="";
+  if(fine)try{[q,h]=await instant(id,a,b)}catch(e){if(Date.now()-a<115*DAY)throw e;fine=0;note="Detailed readings for these dates aren't available right now, so these are daily averages."}
+  if(!fine){step="day";[q,h]=await Promise.all([key==="365"&&F.day&&F.day.length?F.day.filter(p=>p[0]>=a):dailyFlow(id,a,b),dailyFeet(id,a,b).catch(()=>[])])}
+  G[key]={q,h,step,note}}
+ catch(e){G[key]={err:e instanceof TypeError?"The flow site didn't respond":e.message}}
+ if(tab==="flow"&&FL[id]===F)drawFlow()}
+function rangeView(F,id,o){
+ const now=Date.now(),pick=v=>{S.fr=v;S.ft=S.pin=null},rg=seg(o.old?[["365","Typical year"],["c","Custom"]]:[["7","7 days"],["30","30 days"],["365","1 year"],["c","Custom"]],S.fr,pick,"Time span"),box=el("div",{class:"panel"},rg);
+ let key=S.fr,a,b=now,fine=!o.daily&&!o.old;
+ if(key==="c"){
+  const A=el("input",{type:"date",value:S.ca||(o.old?`${+o.old.slice(-4)-6}-10-01`:iso(TODAY-60*DAY)),max:iso(TODAY)}),Z=el("input",{type:"date",value:S.cb||(o.old?`${+o.old.slice(-4)-5}-09-30`:iso(TODAY)),max:iso(TODAY)}),msg=el("p",{class:"soft",role:"alert"});
+  box.append(el("div",{class:"two",style:"margin-top:12px"},el("label",{class:"f"},"From",A),el("label",{class:"f"},"Through",Z)),el("button",{class:"plain",onclick:()=>{const x=Date.parse(A.value+"T00:00Z"),y=Date.parse(Z.value+"T00:00Z");S.ca=A.value;S.cb=Z.value;
+   if(isNaN(x)||isNaN(y))msg.textContent="Choose both dates.";else if(x>y)msg.textContent="The From date needs to be before the Through date.";else if(y>TODAY)msg.textContent="Choose dates up to today.";else if((y-x)/DAY>MAXC)msg.textContent="Choose 20 years or less.";else{S.cust=[x,y];S.ft=S.pin=null;drawFlow()}}},"Show these dates"),msg);
+  if(!S.cust){box.append(el("p",{class:"soft",style:"padding-bottom:12px"},o.old?`This gauge has daily averages from ${o.old}.`:"31 days or less shows every reading. Longer ranges show daily averages."));return box}
+  const off=8*36e5;a=S.cust[0];b=S.cust[1];fine=fine&&(b-a)/DAY<=31;key="c"+a+"-"+b;if(fine){a+=off;b=Math.min(now,b+off+DAY-1)}
+ }else if(key==="365"){a=TODAY-365*DAY;b=TODAY;fine=false}else{a=(fine?now:TODAY)-key*DAY;if(!fine)b=TODAY}
+ let R;if(key==="7"&&fine&&F.wk)R={q:F.wk.filter(p=>p[0]>=a),h:(F.wh||[]).filter(p=>p[0]>=a),step:"fine"};else{loadRange(F,id,key,a,b,fine);R=(F.rg||{})[key]}
+ if(!R||R.busy){box.append(el("p",{class:"soft",style:"padding:18px 0"},"Loading readings. This can take up to 20 seconds when the flow site is busy."));return box}
+ if(R.err){box.append(el("p",{style:"padding-top:14px"},R.err+"."),el("button",{class:"plain",onclick:()=>{delete F.rg[key];drawFlow()}},"Try again"));return box}
+ if(!R.q.length&&!R.h.length){box.append(el("p",{style:"padding:14px 0"},"No readings for these dates."+(o.daily?" This gauge's records run about a month behind, so try 1 year.":R.step==="day"?" This gauge may not keep daily averages, so try 31 days or less.":"")));return box}
+ const day=R.step==="day",stamp=t=>day?dstr(t,1)+", daily average":new Date(t).toLocaleString("en-US",{timeZone:PT,month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"});
+ // compare one past year, on the flow chart
+ let old=[],yr=0;const canCmp=(key==="30"||key==="365")&&R.q.length;
+ if(canCmp){const Yn=new Date(TODAY).getUTCFullYear(),n=S.moreY?Yn-1950:10;
+  box.append(el("label",{class:"f",style:"margin-top:12px"},"Compare flow with",el("select",{onchange:e=>{const v=+e.target.value;if(v<0){S.moreY=1;drawFlow();return}S.fy=v;if(v&&!F.yr[v])loadYear(id,v);drawFlow()}},el("option",{value:0},"Normal only"),...Array.from({length:n},(_,i)=>Yn-1-i).map(y=>el("option",{value:y,selected:S.fy===y},"Same dates in "+(key==="365"?`${y-1}–${String(y).slice(2)}`:y))),S.moreY?null:el("option",{value:-1},"Show older years"))));
+  yr=S.fy&&F.yr[S.fy];if(Array.isArray(yr)){const sh=TODAY-pastDay(S.fy);old=yr.map(p=>[p[0]+sh,p[1]]).filter(p=>p[0]>=a&&p[0]<=b)}}
+ if(R.note)box.append(el("p",{class:"soft",style:"margin-top:10px"},R.note));
+ const T=[...new Set([...R.q,...R.h].map(p=>p[0]))].sort((x,y)=>x-y),at=(P,t)=>{let l=0,r=P.length-1;if(r<0)return null;while(l<r){const m=l+r>>1;P[m][0]<t?l=m+1:r=m}const c=l&&Math.abs(P[l-1][0]-t)<Math.abs(P[l][0]-t)?P[l-1]:P[l];return Math.abs(c[0]-t)<=(day?DAY/2:36e5)?c:null};
+ let cur=S.ft==null?T.length-1:T.reduce((m,t,i)=>Math.abs(t-S.ft)<Math.abs(T[m]-S.ft)?i:m,0);
+ const charts=[[R.q,"cfs","Flow","var(--s1)",v=>fmt(v)],[R.h,"ft","Gauge height","var(--s3)",v=>v.toFixed(2)]].filter(c=>c[0].length).map(([P,u,name,col,f],ci)=>{
+  const flow=u==="cfs",band=[];if(flow&&F.nm)for(let t=Math.floor(a/DAY)*DAY;t<=b+DAY;t+=DAY*(b-a>120*DAY?3:1)){const n=nd(F,t);if(n&&n[1]!=null&&n[3]!=null)band.push([Math.max(a,Math.min(b,t)),n[1],n[2],n[3]])}
+  let mx=-1e9,mn=1e9;const see=v=>{if(v>mx)mx=v;if(v<mn)mn=v};P.forEach(p=>see(p[1]));if(flow){old.forEach(p=>see(p[1]));band.forEach(x=>{see(x[1]);see(x[3])});mn=0}else{const pad=Math.max(.1,(mx-mn)*.06);mx+=pad;mn-=pad}
+  const raw=(mx-mn)/4||1,p10=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(k=>k*p10).find(k=>k>=raw-1e-9)||10*p10,bot=Math.floor(mn/st+1e-9)*st,top=Math.ceil(mx/st-1e-9)*st,dec=st<.1?2:st<1?1:0;
+  const X=t=>PL+(t-a)/(b-a||1)*(W-PL-PR),Y=v=>H-24-(v-bot)/(top-bot||1)*(H-36);
+  // keep the high and low of every half pixel so nothing is smoothed away
+  const thin=P=>{if(P.length<1400)return P;const o=[],w=(b-a)/((W-PL-PR)*2);let k=null,g=[];const out=()=>{if(!g.length)return;let l=g[0],h=g[0];for(const p of g){if(p[1]<l[1])l=p;if(p[1]>h[1])h=p}[...new Set([g[0],l,h,g.at(-1)])].sort((x,y)=>x[0]-y[0]).forEach(p=>o.push(p))};for(const p of P){const q=Math.floor((p[0]-a)/w);if(q!==k){out();g=[];k=q}g.push(p)}out();return o};
+  const line=(P,gap)=>P.map((p,i)=>(i&&p[0]-P[i-1][0]<=gap?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join("");
+  let g="";for(let v=bot;v<=top+st/2;v+=st)g+=`<line x1="${PL}" x2="${W-PR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)"/><text x="${PL-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${flow?v>=1e4?+(v/1e3).toFixed(1)+"k":fmt(v):v.toFixed(dec)}</text>`;
+  if(band.length>1)g+=`<path d="M${band.map(x=>X(x[0]).toFixed(1)+" "+Y(x[3]).toFixed(1)).join("L")}L${[...band].reverse().map(x=>X(x[0]).toFixed(1)+" "+Y(x[1]).toFixed(1)).join("L")}Z" fill="var(--typ)"/><path d="${line(band.map(x=>[x[0],x[2]]),9e9)}" fill="none" stroke="var(--typ-line)" stroke-width="1.5"/>`;
+  const span=(b-a)/DAY;
+  if(span<=75){const every=Math.max(1,Math.ceil(span/4)),z=day?"UTC":PT,s0=Math.ceil(a/DAY)*DAY+(day?0:8*36e5);for(let t=s0;t<b-span*DAY*.09;t+=every*DAY)g+=`<text x="${X(t).toFixed(1)}" y="${H-5}">${new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:z})}</text>`}
+  else{const d=new Date(a),ev=Math.max(1,Math.ceil(span/30/6));for(let i=1,k=0;i<27;i++){const t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+i,1);if(t>b-span*DAY*.06)break;if(k++%ev)continue;g+=`<text x="${X(t).toFixed(1)}" y="${H-5}">${new Date(t).toLocaleDateString("en-US",{month:"short",timeZone:"UTC",...(span>400?{year:"2-digit"}:{})})}</text>`}}
+  if(flow&&old.length)g+=`<path d="${line(old,3*DAY)}" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round"/>`;
+  g+=`<path d="${line(thin(P),day?3*DAY:DAY/4)}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/><g class="mk"></g>`;
+  const h=document.createElement("div");h.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" tabindex="0" aria-label="${name} in ${flow?"cubic feet per second":"feet"}. Drag, or use the arrow keys, to read a point.">${g}</svg>`;const svg=h.firstChild,read=el("div",{class:"read"});
+  const mv=e=>{const r=svg.getBoundingClientRect(),t=a+((e.clientX-r.left)/r.width*W-PL)/(W-PL-PR)*(b-a);let l=0,z=T.length-1;while(l<z){const m=l+z>>1;T[m]<t?l=m+1:z=m}if(l&&t-T[l-1]<T[l]-t)l--;go(l)};svg.onpointerdown=mv;svg.onpointermove=mv;svg.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();go(cur+d)}};
+  const lg=el("div",{class:"legend",style:"margin-top:6px"},flow&&band.length>1?el("span",{},el("i",{class:"b"}),"Normal range"):null,flow&&old.length?el("span",{},el("i",{style:"border-color:var(--s2)"}),String(S.fy)):flow&&yr==="wait"?el("span",{class:"soft"},`Loading ${S.fy}…`):flow&&canCmp&&S.fy&&Array.isArray(yr)?el("span",{class:"soft"},`No records for ${S.fy}`):null);
+  const hi=P.reduce((x,y)=>y[1]>x[1]?y:x),lw=P.reduce((x,y)=>y[1]<x[1]?y:x),sd=t=>day?dstr(t,1):new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:PT});
+  box.append(el("h3",{class:"ch"},flow?"Flow (cfs)":"Gauge height (feet)"),read,svg,lg,el("p",{class:"soft"},`Highest ${f(hi[1])} on ${sd(hi[0])}, lowest ${f(lw[1])} on ${sd(lw[0])}.`));
+  return()=>{const t=T[cur],p=at(P,t),m=S.pin!=null?at(P,S.pin):null,y=old.length&&flow?at(old,Math.round(t/DAY)*DAY)||old.find(q=>Math.abs(q[0]-t)<=DAY):null,n=flow?nd(F,t):null;
+   const dot=(q,fill)=>q?`<line x1="${X(q[0])}" x2="${X(q[0])}" y1="8" y2="${H-24}" stroke="var(--soft)" stroke-dasharray="${fill?"":"4 3"}"/><circle cx="${X(q[0])}" cy="${Y(q[1])}" r="5" fill="${fill?col:"var(--card)"}" stroke="${fill?"var(--card)":col}" stroke-width="2"/>`:"";
+   svg.querySelector(".mk").innerHTML=dot(m,0)+dot(p,1);
+   read.replaceChildren(el("div",{},el("b",{},p?f(p[1])+" "+u:"No reading")," "+stamp(p?p[0]:t)),m?el("div",{class:"soft"},`Marked: ${f(m[1])} ${u}, ${stamp(m[0])}`+(p?`. Change: ${p[1]>=m[1]?"+":"\u2212"}${f(Math.abs(p[1]-m[1]))} ${u}`:"")):"",flow&&(y||n&&n[2]!=null)?el("div",{class:"soft"},[y&&`${fmt(y[1])} in ${new Date(pastDay(S.fy)-(TODAY-y[0])).getUTCFullYear()}`,n&&n[2]!=null&&`${fmt(n[2])} normal`].filter(Boolean).join(", ")):"")}});
+ const sl=el("input",{type:"range",min:0,max:T.length-1,step:1,"aria-label":"Move through the readings"}),mk=el("button",{class:"plain",onclick:()=>{S.pin=S.pin==null?T[cur]:null;go(cur)}});
+ function go(i){cur=Math.max(0,Math.min(T.length-1,i));S.ft=cur===T.length-1?null:T[cur];sl.value=cur;sl.setAttribute("aria-valuetext",stamp(T[cur]));mk.textContent=S.pin==null?"Mark this point":"Clear mark";charts.forEach(c=>c())}
+ sl.oninput=()=>go(+sl.value);
+ box.append(el("div",{class:"step"},el("button",{class:"plain","aria-label":"Earlier reading",onclick:()=>go(cur-1)},"\u2039"),sl,el("button",{class:"plain","aria-label":"Later reading",onclick:()=>go(cur+1)},"\u203a")),mk,
+  el("p",{class:"soft",style:"padding-bottom:10px"},(day?"These are daily averages, so short spikes may not show. ":"Every reading, usually 15 minutes apart. ")+(charts.length<2?R.q.length?"This gauge has no height in feet for this range. ":"This gauge has no flow for this range. ":"")+"Drag on a chart, or use the arrows to step one reading at a time. Mark a point to compare it with another."));
+ go(cur);return box}
 function flowChart(F,o,rg,cmp){
  const span=o.old?365:+S.fr,wk=span===7&&!o.old,x0=o.old?Date.UTC(new Date(TODAY).getUTCFullYear(),0,1):wk?Date.now()-7*DAY:TODAY-span*DAY,x1=o.old?x0+364*DAY:wk?Date.now():TODAY;
  const main=o.old?[]:(wk?F.wk:F.day||[]).filter(p=>p[0]>=x0);let old=[],yr=S.fy&&!wk&&!o.old&&F.yr[S.fy];
@@ -477,7 +599,7 @@ function strips(M,unit){
 
 for(const a of[PS,CO,LC,UC])$("river").append(el("optgroup",{label:a},...RIVERS.filter(r=>r.area===a).map(r=>el("option",{value:r.name,selected:r===RIVER},r.name))));
 $("river").onchange=e=>{RIVER=RIVERS.find(r=>r.name===e.target.value);try{localStorage.setItem("river",RIVER.name)}catch(x){}
- D=[];Object.assign(S,{origin:null,go:null,trap:"",slots:[],fy:0,from:0,to:0,all:false});load()};
+ D=[];Object.assign(S,{origin:null,go:null,trap:"",slots:[],fy:0,ft:null,pin:null,from:0,to:0,all:false});load()};
 $("from").onchange=e=>{S.from=+e.target.value;fix("to");draw()};$("to").onchange=e=>{S.to=+e.target.value;fix("from");draw()};
 /* keep From before Through within the season */
 function fix(o){const m=runs().find(r=>r.k===S.run).m,p=x=>(x-m+12)%12;if(S.from&&S.to&&p(S.to)<p(S.from))S[o]=o==="to"?S.from:S.to}
