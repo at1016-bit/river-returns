@@ -52,7 +52,11 @@ svg text{fill:var(--soft);font-size:13px}
 .row{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 0 10px;min-height:56px}
 .row .t{display:flex;justify-content:space-between;gap:10px;font-size:15px}.row .t b{font-size:17px}
 .row .t i{display:inline-block;width:12px;height:12px;border:2px solid var(--typ-line);border-radius:3px;margin-right:7px;vertical-align:-1px}
-.bar{position:relative;height:10px;margin:7px 2.2% 0 12.2%;background:var(--page);border-radius:2px}
+.dt{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin-top:8px}.dt span{color:var(--soft)}.dt b{font-weight:600;color:var(--ink)}
+.typ{border-top:1px solid var(--line);padding:9px 0 10px}.typ .t{font-size:15px;display:flex;justify-content:space-between}.typ .t b{font-size:17px}
+.key{margin-bottom:12px}.key i{display:inline-block;width:22px;margin-right:8px}.key .b{height:10px;background:var(--typ-line);border-radius:2px}.key .l{height:2px;background:var(--typ-line);vertical-align:4px}.key .o{border-top:2px dotted var(--soft);vertical-align:4px}
+.bar em{position:absolute;top:4px;height:2px;background:var(--typ-line)}.bar em.o{height:0;background:none;border-top:2px dotted var(--soft)}.st{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--soft);margin-top:2px}
+.bar{position:relative;height:10px;margin:7px 2.2% 0 12.2%;border-radius:2px}
 .bar u{position:absolute;top:0;bottom:0;background:var(--typ-line);border-radius:2px;min-width:3px}
 .bar s{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;background:var(--ink)}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
@@ -228,7 +232,7 @@ function best(run,o){
  return{run,typ,A,Z,lo:at(.1),hi:at(.9),from:start(y)+A*DAY,to:start(y)+Z*DAY,y,early:Math.min(...md),late:Math.max(...md),n:L.length,share,start}}
 
 /* ---------- Screens ---------- */
-function el(t,a={},...k){const e=document.createElement(t);for(const[x,v]of Object.entries(a))x==="class"?e.className=v:x.startsWith("on")?e[x]=v:x.startsWith("aria-")?e.setAttribute(x,String(v)):v===true?e.setAttribute(x,""):v!=null&&v!==false&&e.setAttribute(x,v);e.append(...k.filter(x=>x!=null));return e}
+function el(t,a={},...k){const e=document.createElement(t);for(const[x,v]of Object.entries(a))x==="class"?e.className=v:x.startsWith("on")?e[x]=v:x.startsWith("aria-")?e.setAttribute(x,String(v)):v===true?e.setAttribute(x,""):v!=null&&v!==false&&e.setAttribute(x,v);e.append(...k.filter(x=>x!=null&&x!==false&&x!==0));return e}
 let tab="now";
 function draw(){for(const[b,s]of[["tNow","now"],["tGo","go"],["tCmp","cmp"]]){$(b).setAttribute("aria-selected",tab===s);$(s).hidden=tab!==s}({now:drawNow,go:drawGo,cmp:drawCmp})[tab]()}
 const pick=k=>{S.run=k;S.origin=null;S.slots=[];S.trap="";S.from=S.to=0;tab="cmp";draw();scrollTo(0,0)};
@@ -326,11 +330,20 @@ function chart(M,unit){
  box.append(sg,lg,svg,tip,el("details",{style:"margin-top:4px"},el("summary",{},"See the numbers as a table"),gaps?el("p",{class:"soft"},"* A main trap had no counts that week."):null,el("div",{class:"scroll"},el("table",{class:"wk"},el("thead",{},el("tr",{},el("th",{},"Week of"),...ser.map(s=>el("th",{},M.lab(s.y))),typ?el("th",{},"Typical"):null)),tb))));
  return box}
 function strips(M,unit){
- const[lo,hi]=domain(M),pct=d=>Math.max(0,Math.min(100,(d/7-lo)/(hi-lo)*100)),box=el("div",{},el("h2",{},"When each season's fish arrived"),el("p",{class:"soft",style:"margin-bottom:10px"},"Each bar covers the middle 80% of the run. The dark mark is the halfway date. Tap up to four seasons to draw them on the chart."));
- for(const y of S.all?M.years:M.years.slice(0,8)){const s=M.by[y],i=S.slots.indexOf(y),on=i>=0,open=y===M.cur&&!M.done,a=when(s,.1),b=when(s,open?1:.9),h=when(s,.5),col=on?`var(--s${i+1})`:"";
+ const[lo,hi]=domain(M),pct=d=>Math.max(0,Math.min(100,(d/7-lo)/(hi-lo)*100)),box=el("div",{},el("h2",{},"When each season's fish arrived"),el("p",{class:"soft",style:"margin-bottom:10px"},"Tap up to four seasons to draw them on the chart."),
+  el("div",{class:"key soft"},...[["b","Main run, the middle 80%"],["l","Early and late fish"],["o","Outliers, the first and last 1%"]].map(([c,t])=>el("div",{},el("i",{class:c}),t))));
+ /* outliers: fish outside the first and last 1% of a finished season */
+ const str=s=>{const a=when(s,.01),b=when(s,.99),L=[];s.days.forEach((v,i)=>{if(v>0&&(i<a||i>b))L.push([i,v])});const n=f=>L.filter(f).reduce((t,x)=>t+x[1],0);return{a,b,L,pre:n(x=>x[0]<a),post:n(x=>x[0]>b)}};
+ const thin=(a,b,c)=>pct(b)>pct(a)&&el("em",{class:c||"",style:`left:${pct(a)}%;width:${pct(b)-pct(a)}%`});
+ const dts=(y,a,h,b)=>el("span",{class:"dt"},...[["Start",a],["Half",h],["End",b]].map(([n,d])=>el("span",{},n+" ",el("b",{},dstr(M.start(y)+d*DAY)))));
+ if(M.live.length>=3){const q=x=>median(M.live.map(s=>when(s,x))),a=q(.1),h=q(.5),b=q(.9);
+  box.append(el("div",{class:"typ"},el("div",{class:"t"},el("b",{},"Typical season"),el("span",{},`${fmt(median(M.past.map(s=>M.cut?within(s,M.a,M.z):s.total)))} ${unit}${M.cut?" in these months":""}`)),
+   el("div",{class:"bar"},thin(q(.01),q(.99)),el("u",{style:`left:${pct(a)}%;width:${Math.max(.8,pct(b)-pct(a))}%`}),el("s",{style:`left:${pct(h)}%`})),dts(M.cur,a,h,b)))}
+ for(const y of S.all?M.years:M.years.slice(0,8)){const s=M.by[y],i=S.slots.indexOf(y),on=i>=0,open=y===M.cur&&!M.done,a=when(s,.1),b=when(s,open?1:.9),h=when(s,.5),col=on?`var(--s${i+1})`:"",x=open?null:str(s);
   box.append(el("button",{class:"row","aria-pressed":on,onclick:()=>{if(on){if(S.slots.filter(Boolean).length>1)S.slots[i]=null}else{let f=[0,1,2,3].find(k=>!S.slots[k]);if(f==null)f=3;S.slots[f]=y}const t=scrollY;draw();scrollTo(0,t)}},
-   el("span",{class:"t"},el("span",{},el("i",{style:on?`background:${col};border-color:${col}`:null}),el("b",{},M.lab(y))),el("span",{},`${fmt(M.cut?within(s,M.a,M.z):s.total)} ${unit}${M.cut?" in these months":open?" so far":`, half by ${dstr(M.start(y)+h*DAY)}`}`)),
-   el("span",{class:"bar",style:"display:block"},el("u",{style:`left:${pct(a)}%;width:${Math.max(.8,pct(b)-pct(a))}%;${on?`background:${col}`:""}`}),open?null:el("s",{style:`left:${pct(h)}%`}))))}
+   el("span",{class:"t"},el("span",{},el("i",{style:on?`background:${col};border-color:${col}`:null}),el("b",{},M.lab(y))),el("span",{},`${fmt(M.cut?within(s,M.a,M.z):s.total)} ${unit}${M.cut?" in these months":open?" so far":""}`)),
+   el("span",{class:"bar",style:"display:block"},x&&thin(x.a,x.b),x&&x.pre&&thin(x.L[0][0],x.a,"o"),x&&x.post&&thin(x.b,x.L.at(-1)[0],"o"),el("u",{style:`left:${pct(a)}%;width:${Math.max(.8,pct(b)-pct(a))}%;${on?`background:${col}`:""}`}),open?null:el("s",{style:`left:${pct(h)}%`})),open?el("span",{class:"dt"},el("span",{},"Still arriving, so no dates yet")):dts(y,a,h,b),
+   x&&x.L.length?el("span",{class:"st"},el("span",{},x.pre?`${fmt(x.pre)} early, from ${dstr(M.start(y)+x.L[0][0]*DAY)}`:""),el("span",{},x.post?`${fmt(x.post)} late, to ${dstr(M.start(y)+x.L.at(-1)[0]*DAY)}`:"")):null))}
  if(M.years.length>8)box.append(el("button",{class:"plain",onclick:()=>{S.all=!S.all;draw()}},S.all?"Show recent seasons":`Show all ${M.years.length} seasons`));
  return box}
 
