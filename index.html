@@ -62,6 +62,7 @@ svg text{fill:var(--soft);font-size:13px}
 .bar em{position:absolute;top:4px;height:2px;background:var(--typ-line)}.bar em.o{height:0;background:none;border-top:2px dotted var(--soft)}.st{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--soft);margin-top:5px}
 .bar{position:relative;height:10px;margin:7px 2.2% 0 12.2%;border-radius:2px}
 .bar{touch-action:pan-y;cursor:ew-resize}.bar:before{content:"";position:absolute;inset:-13px -8px}.bar em.sc{top:-7px;bottom:-7px;height:auto;width:2px;margin-left:-1px;background:var(--sc);pointer-events:none}.at{display:block;font-size:15px;font-weight:600;margin-top:8px}.stick{position:sticky;top:0;z-index:2;background:var(--page);padding:8px 0 4px;border-top:1px solid var(--line)}.scrub .d{font:700 24px/1.2 "Avenir Next Condensed","Avenir Next","Arial Narrow",sans-serif}
+.bar.still{cursor:inherit;touch-action:auto}.pick{display:grid;grid-template-columns:52px 1fr 52px;gap:10px;align-items:center;margin:10px 0 4px;text-align:center}.pick .plain{padding:0;font-size:26px;line-height:1}.pick .scrub{min-height:84px}.rd{width:100%;margin-top:6px}.rd th,.rd td{white-space:normal;vertical-align:top}.rd td{height:auto;padding-top:7px;padding-bottom:7px;font-size:16px}.rd i{display:inline-block;width:14px;border-top:3px solid;vertical-align:4px;margin-right:6px}#tip .rd i.b{border-color:var(--typ-line)}.rd td:first-child{white-space:nowrap}.rd th span{white-space:nowrap;margin:0!important;display:block}
 .bar u{position:absolute;top:0;bottom:0;background:var(--typ-line);border-radius:2px;min-width:3px}
 .bar s{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;background:var(--ink)}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
@@ -100,7 +101,7 @@ details p{margin:0 0 10px}
 <p>Fish trucked between hatcheries are counted once, where they were first trapped. WDFW's weekly PDF counts them again at each stop, so its totals can be higher. A fish released back into the river can be counted again if it's trapped again.</p>
 <p>Seasons start in 2004, because earlier records often list the same fish under two facilities. Fish held as broodstock are left out.</p>
 <p>A typical season is the middle value of the last five or ten seasons, whichever you choose, skipping any without trap records. Each season counts equally, so one huge run can't skew the timing.</p>
-<p>"Usually in" is the share of a finished run that had been counted by that date. It isn't this season's percentage, because nobody knows the final total until the run ends. All counts are preliminary, and WDFW revises them.</p>
+<p>To check a date, drag along the season bars, or tick "Drag on the chart instead of the bars" to do it on the chart and see only the seasons drawn there. "Usually in" is the share of a finished run that had been counted by that date. It isn't this season's percentage, because nobody knows the final total until the run ends. All counts are preliminary, and WDFW revises them.</p>
 <p>Source: Washington Department of Fish and Wildlife, Hatchery Adult Salmon Returns, data.wa.gov. River flow: U.S. Geological Survey, waterdata.usgs.gov. Forecasts: National Weather Service, water.noaa.gov. This is not a government app.</p>
 </details>
 </div>
@@ -187,7 +188,7 @@ const FIRST=2004,API="https://data.wa.gov/resource/9q4e-xhag.json",MON=["January
 const $=i=>document.getElementById(i),DAY=864e5,fmt=n=>Math.round(n).toLocaleString("en-US");
 const utc=(y,m,d)=>Date.UTC(y,m-1,d),dstr=(t,y)=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC",...(y?{year:"numeric"}:{})});
 const today=()=>{const n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())};let TODAY=today(),E=[],loaded=0;
-let D=[],LAST=0,G={},C={},job=0,S={run:"Coho|Type S",origin:null,go:null,goM:0,rep:0,fr:"7",fy:0,ca:"",cb:"",cust:null,ft:null,pin:null,trap:"",jacks:false,mode:"week",yrs:5,sd:null,slots:[],all:false,from:0,to:0};
+let D=[],LAST=0,G={},C={},job=0,S={run:"Coho|Type S",origin:null,go:null,goM:0,rep:0,fr:"7",fy:0,ca:"",cb:"",cust:null,ft:null,pin:null,trap:"",jacks:false,mode:"week",yrs:5,sd:null,oc:false,slots:[],all:false,from:0,to:0};try{S.oc=localStorage.getItem("onchart")==="1"}catch(e){}
 
 function pack(rows,V){return rows.map(r=>{const t=r.trapsite||r.facility;if(SKIP.test(t))return null;const p=V.traps.find(x=>x[0].test(t));if(!p)return null;const k=r.species+"|"+(r.run||"NA");
  return[Date.parse(r.date.slice(0,10)+"T00:00Z")/DAY,ALIAS[k]||k,/^HATCH/.test(r.origin)?"H":/^WILD/.test(r.origin)?"W":"U",p[1],+r.a||0,+r.j||0]}).filter(Boolean)}
@@ -246,13 +247,25 @@ function weekly(s,lastDay){const w=[];for(let i=0;i<53;i++)w[i]=i*7<=lastDay?0:n
 function model(){
  const run=runs().find(r=>r.k===S.run),or=OR[S.origin],by=seasons(run,or,S.trap),{cur,ys,start}=frame(run,S.trap,S.yrs);
  const wk=S.mode==="smooth"?seasons(run,or,S.trap,1):by,none={days:[],total:0,tr:{}};
+ for(const o of[by,wk])for(const y in o)o[y].y=+y;
  const past=ys.map(y=>by[y]||none),pastW=ys.map(y=>wk[y]||none),live=past.filter(s=>s.total>0),curDay=Math.round((LAST-start(cur))/DAY);
  const done=live.length>0&&(TODAY-start(cur))/DAY>median(live.map(s=>when(s,.99)))+21;
  const off=m=>Math.round((utc(m<run.m?2002:2001,m,1)-utc(2001,run.m,1))/DAY),a=S.from?off(S.from):0,z=S.to?(S.to%12+1===run.m?365:off(S.to%12+1)-1):365;
  return{run,by,wk,cur,start,past,pastW,live,curDay,done,a,z,cut:!!(S.from||S.to),years:Object.keys(by).map(Number).filter(y=>by[y].total>0).sort((a,b)=>b-a),lab:y=>run.x?`${y}–${String(y+1).slice(2)}`:String(y)}}
 const within=(s,a,z)=>s.days.reduce((t,v,i)=>i>=a&&i<=z?t+v:t,0);
+/* day of season y that falls on the same calendar date as day i of the current season */
+const cal=(M,y,i)=>{if(y==null)return i;const t=new Date(M.start(M.cur)+i*DAY);return Math.round((Date.UTC(t.getUTCFullYear()+y-M.cur,t.getUTCMonth(),t.getUTCDate())-M.start(y))/DAY)};
+const by=(M,s,i)=>upTo(s,cal(M,s.y,i)),share=(M,s,i)=>s.total>0?Math.max(0,Math.min(1,by(M,s,i)/s.total)):0;
+const pc=v=>v>0&&v<.01?"under 1%":v>.99&&v<1?"over 99%":Math.round(v*100)+"%",two=v=>{const k=10**Math.max(0,Math.floor(Math.log10(Math.max(1,v)))-1);return fmt(Math.round(v/k)*k)};
+const startDay=(M,lo,hi)=>Math.max(Math.round(lo*7),Math.min(365,Math.round(hi*7),S.sd??(!M.done&&M.by[M.cur]&&M.curDay>=lo*7?M.curDay:M.live.length?Math.round(median(M.live.map(s=>when(s,.5)))):Math.round((lo+hi)/2*7))));
+/* the summary for one date: [headline lines, this-season lines] */
+function facts(M,i){const Q=M.live.map(s=>share(M,s,i)),m=median(Q),a=Math.min(...Q),b=Math.max(...Q),k=[el("div",{class:"d"},dstr(M.start(M.cur)+i*DAY))],n2=[];
+ if(Q.length>=3)k.push(el("div",{},el("b",{},pc(m)+(S.oc?" usually in":" of the run is usually in"))),el("div",{class:"soft"},`${S.oc?"":"It was "}${pc(a)} to ${pc(b)} over ${Q.length} seasons${S.oc?"":"."}`));
+ const c=M.by[M.cur];if(c&&!M.done&&Q.length>=3){if(i>M.curDay)n2.push(el("div",{class:"soft"},`This season is counted only through ${dstr(LAST)}.`));else{const n=upTo(c,i),f=soFar(M,i);if(!S.oc)n2.push(el("div",{},f.early?`This season: ${fmt(n)} by then. ${f.text}.`:`This season: ${fmt(n)} by then, against ${fmt(f.typ)} in a typical one.`));
+   n2.push(el("div",{class:"soft"},m>=.5&&a>0&&n>0?`If timing falls within those seasons, this run would end between ${two(n/b)} and ${two(n/a)}.`:"It's too early to estimate this run's final size."))}}
+ return[k,n2]}
 /* what past seasons had by day i: a range until 20% of the run is usually in, then the middle value */
-function soFar(M,i){const v=M.past.map(s=>upTo(s,i)),a=Math.min(...v),b=Math.max(...v),early=M.live.length>=3&&median(M.live.map(s=>upTo(s,i)/s.total))<.2;return{early,typ:median(v),text:b<=0?"Past seasons had none":a===b?`Past seasons had ${fmt(a)}`:`Past seasons ranged from ${fmt(a)} to ${fmt(b)}`}}
+function soFar(M,i){const v=M.past.map(s=>by(M,s,i)),a=Math.min(...v),b=Math.max(...v),early=M.live.length>=3&&median(M.live.map(s=>share(M,s,i)))<.2;return{early,a,b,typ:median(v),text:b<=0?"Past seasons had none":a===b?`Past seasons had ${fmt(a)}`:`Past seasons ranged from ${fmt(a)} to ${fmt(b)}`}}
 /* days each trap counted fish in week i of season y */
 function counted(M,y,i){const s=M.by[y],b=M.start(y)/DAY+i*7;return Object.keys(s.tr).filter(t=>s.tr[t]>0&&C[t]).sort((p,q)=>s.tr[q]-s.tr[p]).map(t=>{let n=0;for(let d=0;d<7;d++)n+=C[t].has(b+d);return[t,n,s.tr[t]/s.total]})}
 const missed=(M,y,i)=>{const s=M.by[y];return i*7+6>=when(s,.05)&&i*7<=when(s,.95)&&(M.start(y)/DAY+i*7+6)*DAY<=LAST&&counted(M,y,i).some(c=>c[2]>=.1&&!c[1])};
@@ -553,7 +566,8 @@ function drawCmp(){
  else if(half!==null)kids.push(el("p",{},`The ${M.lab(M.cur)} season hasn't started.`));
  const unk=S.origin!=="U"&&rows.reduce((a,r)=>r[2]==="U"?a+val(r):a,0);
  if(unk)kids.push(el("p",{class:"soft"},`${fmt(unk)} fish with no single origin logged, across all seasons, aren't in these numbers.`));
- kids.push(chart(M,unit),strips(M,unit));out.replaceChildren(...kids)}
+ const ck=el("input",{type:"checkbox",id:"oc"});ck.checked=S.oc;ck.onchange=()=>{S.oc=ck.checked;try{localStorage.setItem("onchart",S.oc?"1":"0")}catch(e){}const t=scrollY;draw();scrollTo(0,t);$("oc")&&$("oc").focus({preventScroll:true})};
+ kids.push(el("label",{class:"chk"},ck,"Drag on the chart instead of the bars"),chart(M,unit),strips(M,unit));out.replaceChildren(...kids)}
 
 function domain(M){ // chosen months, or the weeks that hold 99.6% of all fish
  const w=Array(53).fill(0);for(const y of M.years)M.wk[y].days.forEach((v,i)=>w[Math.min(52,i/7|0)]+=Math.max(0,v));
@@ -569,11 +583,13 @@ function chart(M,unit){
  let part="";if(S.mode!=="sum"&&!M.done)for(const x of ser)if(x.y===M.cur&&M.curDay>=0&&M.curDay%7<6){const k=M.curDay/7|0;if(x.w[k]!=null){part=`${M.lab(x.y)}: ${fmt(x.w[k])} so far in the week of ${dstr(ref+k*7*DAY)}, which isn't finished, so it's not drawn.`;x.w[k]=null}}
  let mx=1;for(const w of[typ,...ser.map(s=>s.w)])if(w)for(let i=lo;i<=hi;i++)mx=Math.max(mx,w[i]||0);
  const p=10**Math.floor(Math.log10(mx/3||1)),st=Math.max(1,[1,2,5,10].map(k=>k*p).find(k=>mx/k<=4)||10*p),top=Math.ceil(mx/st)*st,Y=v=>H-24-Math.max(0,v)/top*(H-36);
- const path=w=>{let d="",on=0;for(let i=lo;i<=hi;i++){if(w[i]==null){on=0;continue}d+=(on?"L":"M")+X(i).toFixed(1)+" "+Y(w[i]).toFixed(1);on=1}return d};
+ const run=S.oc&&S.mode==="sum",cum=s=>{const o=[];let a=0;for(let i=0;i<373;i++)o[i]=a+=s.days[i]||0;return o},CU={};if(run){for(const x of ser)CU[x.y]=cum(M.by[x.y]);if(typ){const P=M.past.map(cum);CU.t=i=>median(P.map((c,j)=>c[cal(M,M.past[j].y,i)]))}}
+ const dayAt=(x,i)=>x.y===M.cur&&i>M.curDay?null:CU[x.y][cal(M,x.y,i)];
+ const path=(w,f)=>{if(run){let d="",on=0;for(let i=lo*7;i<=Math.min(365,hi*7);i++){const v=f(i);if(v==null)break;d+=(on?"L":"M")+X(i/7).toFixed(1)+" "+Y(v).toFixed(1);on=1}if(!d)return"";return d}let d="",on=0;for(let i=lo;i<=hi;i++){if(w[i]==null){on=0;continue}d+=(on?"L":"M")+X(i).toFixed(1)+" "+Y(w[i]).toFixed(1);on=1}return d};
  let gaps=0,g="";for(let v=0;v<=top;v+=st)g+=`<line x1="${PL}" x2="${W-PR}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${PL-6}" y="${Y(v)+4}" text-anchor="end">${v>=1e4?v/1e3+"k":fmt(v)}</text>`;
  const step=(hi-lo)>34?2:1;let k=0,months="";for(let m=0;m<13;m++){const t=new Date(ref);t.setUTCMonth(t.getUTCMonth()+m);const x=(t-ref)/DAY/7;if(x<lo-.2||x>hi-1)continue;if(k++%step)continue;months+=`<text x="${X(Math.max(lo,x)).toFixed(1)}" y="${H-5}">${t.toLocaleDateString("en-US",{month:"short",timeZone:"UTC"})}</text>`}
- g+=months;if(typ)g+=`<path d="${path(typ)}L${X(hi)} ${Y(0)}L${X(lo)} ${Y(0)}Z" fill="var(--typ)"/><path d="${path(typ)}" fill="none" stroke="var(--typ-line)" stroke-width="1.5"/>`;
- for(const s of[...ser].reverse()){g+=`<path d="${path(s.w)}" fill="none" stroke="${s.c}" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>`;
+ g+=months;if(typ)g+=`<path d="${path(typ,CU.t)}L${X(run?Math.min(365/7,hi):hi)} ${Y(0)}L${X(lo)} ${Y(0)}Z" fill="var(--typ)"/><path d="${path(typ,CU.t)}" fill="none" stroke="var(--typ-line)" stroke-width="1.5"/>`;
+ for(const s of[...ser].reverse()){g+=`<path d="${path(s.w,i=>dayAt(s,i))}" fill="none" stroke="${s.c}" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>`;
   if(S.mode==="week")for(let i=lo;i<=hi;i++)if(s.w[i]!=null&&missed(M,s.y,i)){gaps=1;g+=`<circle cx="${X(i)}" cy="${Y(s.w[i])}" r="3.5" fill="var(--card)" stroke="${s.c}" stroke-width="2"/>`}}
  g+=`<g id="cur"></g>`;
  const box=el("div",{class:"panel"}),tip=el("div",{id:"tip","aria-live":"polite"},"Touch the chart to read a week.");
@@ -585,41 +601,47 @@ function chart(M,unit){
   tip.replaceChildren(el("div",{class:"soft"},name(i)),...ser.map(s=>el("span",{},el("i",{style:`border-color:${s.c}`}),el("b",{},s.w[i]==null?"no data yet":fmt(s.w[i]))," "+M.lab(s.y))),typ?el("span",{},el("b",{},fmt(typ[i]))," typical"):"",...ser.filter(s=>s.w[i]!=null).map(s=>el("div",{class:"soft"},`${M.lab(s.y)} counted on: ${counted(M,s.y,i).filter(c=>c[2]>=.02).map(c=>`${c[0]} ${c[1]} day${c[1]===1?"":"s"}`).join(", ")}`)))};
  const mv=e=>{const r=svg.getBoundingClientRect();show(Math.round(lo+((e.clientX-r.left)/r.width*W-PL)/(W-PL-PR)*(hi-lo)))};
  svg.onpointerdown=mv;svg.onpointermove=mv;svg.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();show((at??lo-d)+d)}};
+ let pick="";if(S.oc){const say=el("div",{class:"scrub","aria-live":"polite"}),dmin=Math.round(lo*7),dmax=Math.min(365,Math.round(hi*7)),wv=(s,k)=>s.days.reduce((t,v,d)=>Math.min(52,d/7|0)===k?t+v:t,0);
+  const go=i=>{i=Math.max(dmin,Math.min(dmax,i));S.sd=i;const k=Math.min(52,i/7|0),f=M.live.length?soFar(M,i):null;
+   let c=run?"":`<rect x="${X(k)}" y="8" width="${Math.max(0,X(Math.min(hi,k+1))-X(k))}" height="${H-32}" fill="var(--sc)" opacity=".13"/>`;c+=`<line x1="${X(i/7)}" x2="${X(i/7)}" y1="8" y2="${H-24}" stroke="var(--sc)" stroke-width="2"/>`;
+   for(const s of ser){const v=run?dayAt(s,i):s.w[k];if(v!=null)c+=`<circle cx="${X(run?i/7:k)}" cy="${Y(v)}" r="4.5" fill="${s.c}" stroke="var(--card)" stroke-width="2"/>`}svg.querySelector("#cur").innerHTML=c;
+   const[a,b]=facts(M,i);say.replaceChildren(...a);
+   const row=(ic,n,...t)=>el("tr",{},el("td",{},ic,n),...t),td=t=>el("td",{},t);
+   tip.replaceChildren(el("table",{class:"wk rd"},el("thead",{},el("tr",{},el("th",{},"Season"),el("th",{},"Week of",el("span",{},dstr(ref+k*7*DAY))),el("th",{},"Total by",el("span",{},dstr(M.start(M.cur)+i*DAY))),el("th",{},"Share",el("span",{},"in")))),el("tbody",{},...ser.map(s=>{const ic=el("i",{style:`border-color:${s.c}`}),o=s.y===M.cur&&!M.done;if(o&&i>M.curDay)return row(ic,M.lab(s.y),el("td",{colspan:3,class:"soft"},"Not counted yet"));
+     return row(ic,M.lab(s.y),td(fmt(wv(M.wk[s.y],k))+(o&&k===(M.curDay/7|0)&&M.curDay%7<6?" so far":"")),td(fmt(by(M,M.by[s.y],i))),o?el("td",{class:"soft"},"Unknown"):td(pc(share(M,M.by[s.y],i))))}),
+     f?row(el("i",{class:"b"}),"Typical",td(fmt(median(M.pastW.map(s=>wv(s,k))))),td(f.early&&f.b>f.a?`${fmt(f.a)} to ${fmt(f.b)}`:fmt(f.typ)),td(pc(median(M.live.map(s=>share(M,s,i)))))):null)),
+    ...b,...ser.filter(s=>!(s.y===M.cur&&i>M.curDay)).map(s=>el("div",{class:"soft"},`${M.lab(s.y)} counted that week on: ${counted(M,s.y,k).filter(c=>c[2]>=.02).map(c=>`${c[0]} ${c[1]} day${c[1]===1?"":"s"}`).join(", ")}`)))};
+  const arrow=d=>el("button",{class:"plain","aria-label":d<0?"One day earlier":"One day later",onclick:()=>go(S.sd+d)},d<0?"\u2039":"\u203a");pick=el("div",{class:"pick"},arrow(-1),say,arrow(1));
+  const mv=e=>{const r=svg.getBoundingClientRect();go(Math.round((lo+((e.clientX-r.left)/r.width*W-PL)/(W-PL-PR)*(hi-lo))*7))};svg.onpointerdown=mv;svg.onpointermove=mv;svg.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();go(S.sd+d)}};go(startDay(M,lo,hi))}
  const tb=el("tbody");for(let i=lo;i<=hi;i++)tb.append(el("tr",{},el("td",{},dstr(ref+i*7*DAY)),...ser.map(s=>el("td",{},s.w[i]==null?"":fmt(s.w[i])+(S.mode==="week"&&missed(M,s.y,i)?"*":""))),typ?el("td",{},fmt(typ[i])):null));
  if(S.mode==="smooth")lg.append(el("span",{class:"soft"},"Estimate: spreads each count over the days since the last one."));
- box.append(sg,lg,svg,tip,part?el("p",{class:"soft"},part):"",el("details",{style:"margin-top:4px"},el("summary",{},"See the numbers as a table"),gaps?el("p",{class:"soft"},"* A main trap had no counts that week."):null,el("div",{class:"scroll"},el("table",{class:"wk"},el("thead",{},el("tr",{},el("th",{},"Week of"),...ser.map(s=>el("th",{},M.lab(s.y))),typ?el("th",{},"Typical"):null)),tb))));
+ box.append(sg,pick,lg,svg,tip,part?el("p",{class:"soft"},part):"",el("details",{style:"margin-top:4px"},el("summary",{},"See the numbers as a table"),gaps?el("p",{class:"soft"},"* A main trap had no counts that week."):null,el("div",{class:"scroll"},el("table",{class:"wk"},el("thead",{},el("tr",{},el("th",{},"Week of"),...ser.map(s=>el("th",{},M.lab(s.y))),typ?el("th",{},"Typical"):null)),tb))));
  return box}
 function strips(M,unit){
- const[lo,hi]=domain(M),pct=d=>Math.max(0,Math.min(100,(d/7-lo)/(hi-lo)*100)),box=el("div",{},el("h2",{},"When each season's fish arrived"),el("p",{class:"soft",style:"margin-bottom:10px"},"Drag along any bar to check a date across every season. Tap a season to draw it on the chart, up to four."),
+ const[lo,hi]=domain(M),pct=d=>Math.max(0,Math.min(100,(d/7-lo)/(hi-lo)*100)),box=el("div",{},el("h2",{},"When each season's fish arrived"),el("p",{class:"soft",style:"margin-bottom:10px"},S.oc?"Tap a season to draw it on the chart, up to four.":"Drag along any bar to check a date across every season. Tap a season to draw it on the chart, up to four."),
   el("div",{class:"key soft"},...[["b","Main run, the middle 90%"],["l","Early and late fish"],["o","Outliers, the first and last 1%"]].map(([c,t])=>el("div",{},el("i",{class:c}),t))));
  /* outliers: fish outside the first and last 1% of a finished season */
  const str=s=>{const a=when(s,.01),b=when(s,.99),L=[];s.days.forEach((v,i)=>{if(v>0&&(i<a||i>b))L.push([i,v])});const n=f=>L.filter(f).reduce((t,x)=>t+x[1],0);return{a,b,L,pre:n(x=>x[0]<a),post:n(x=>x[0]>b)}};
  const thin=(a,b,c)=>pct(b)>pct(a)&&el("em",{class:c||"",style:`left:${pct(a)}%;width:${pct(b)-pct(a)}%`});
- const RW=[],scrub=(bar,set)=>{const ln=el("em",{class:"sc"});bar.append(ln);const mv=e=>{const r=bar.getBoundingClientRect();move(Math.round((lo+(e.clientX-r.left)/r.width*(hi-lo))*7))};let on=0;
+ const RW=[],scrub=(bar,set)=>{if(S.oc){bar.classList.add("still");return bar}const ln=el("em",{class:"sc"});bar.append(ln);const mv=e=>{const r=bar.getBoundingClientRect();move(Math.round((lo+(e.clientX-r.left)/r.width*(hi-lo))*7))};let on=0;
   bar.onpointerdown=e=>{on=1;mv(e)};bar.onpointermove=e=>{if(on||e.pointerType==="mouse"&&e.buttons)mv(e)};bar.onpointerup=bar.onpointercancel=()=>{on=0};bar.onclick=e=>{e.stopPropagation();e.preventDefault()};RW.push([ln,set]);return bar};
- const share=(s,i)=>s.total>0?Math.max(0,Math.min(1,upTo(s,i)/s.total)):0,pc=v=>v>0&&v<.01?"under 1%":v>.99&&v<1?"over 99%":Math.round(v*100)+"%",two=v=>{const k=10**Math.max(0,Math.floor(Math.log10(Math.max(1,v)))-1);return fmt(Math.round(v/k)*k)};
  const say=el("div",{class:"scrub"}),sl=el("input",{type:"range",min:Math.round(lo*7),max:Math.min(365,Math.round(hi*7)),step:1,"aria-label":"Date to check across every season"});
  function move(i){i=Math.max(+sl.min,Math.min(+sl.max,i));S.sd=i;sl.value=i;const date=dstr(M.start(M.cur)+i*DAY);sl.setAttribute("aria-valuetext",date);
   for(const[ln,set]of RW){ln.style.left=pct(i)+"%";set(i)}
-  const Q=M.live.map(s=>share(s,i)),m=median(Q),a=Math.min(...Q),b=Math.max(...Q),k=[];
-  k.push(el("div",{class:"d"},date));
-  if(Q.length>=3)k.push(el("div",{},el("b",{},pc(m)+" of the run is usually in")),el("div",{class:"soft"},`It was ${pc(a)} to ${pc(b)} over ${Q.length} seasons.`));
-  const c=M.by[M.cur];if(c&&!M.done&&Q.length>=3){if(i>M.curDay)k.push(el("div",{class:"soft"},`This season is counted only through ${dstr(LAST)}.`));else{const n=upTo(c,i),f=soFar(M,i);k.push(el("div",{},f.early?`This season: ${fmt(n)} by then. ${f.text}.`:`This season: ${fmt(n)} by then, against ${fmt(f.typ)} in a typical one.`));
-    if(m>=.5&&a>0&&n>0)k.push(el("div",{class:"soft"},`If timing falls within those seasons, this run would end between ${two(n/b)} and ${two(n/a)}.`));else k.push(el("div",{class:"soft"},"It's too early to estimate this run's final size."))}}
-  say.replaceChildren(...k)}
+  say.replaceChildren(...facts(M,i).flat())}
  const dts=(y,a,h,b)=>el("span",{class:"dt"},...[["Main run start",a],["Half",h],["Main run end",b]].map(([n,d])=>el("span",{},n+" ",el("b",{},dstr(M.start(y)+d*DAY)))));
  if(M.live.length>=3){const q=x=>median(M.live.map(s=>when(s,x))),a=q(.05),h=q(.5),b=q(.95);
-  const tat=el("div",{class:"at"});box.append(el("div",{class:"typ"},el("div",{class:"t"},el("b",{},"Typical season"),el("span",{},`${fmt(median(M.past.map(s=>M.cut?within(s,M.a,M.z):s.total)))} ${unit}${M.cut?" in these months":""}`)),
-   scrub(el("div",{class:"bar"},thin(q(.01),q(.99)),el("u",{style:`left:${pct(a)}%;width:${Math.max(.8,pct(b)-pct(a))}%`}),el("s",{style:`left:${pct(h)}%`})),i=>{tat.textContent=pc(median(M.live.map(s=>share(s,i))))+" in"}),tat,dts(M.cur,a,h,b)))}
+  const tat=el("div",{class:"at",hidden:S.oc});box.append(el("div",{class:"typ"},el("div",{class:"t"},el("b",{},"Typical season"),el("span",{},`${fmt(median(M.past.map(s=>M.cut?within(s,M.a,M.z):s.total)))} ${unit}${M.cut?" in these months":""}`)),
+   scrub(el("div",{class:"bar"},thin(q(.01),q(.99)),el("u",{style:`left:${pct(a)}%;width:${Math.max(.8,pct(b)-pct(a))}%`}),el("s",{style:`left:${pct(h)}%`})),i=>{tat.textContent=`By ${dstr(M.start(M.cur)+i*DAY)}: ${pc(median(M.live.map(s=>share(M,s,i))))} in`}),tat,dts(M.cur,a,h,b)))}
  const step=d=>el("button",{class:"plain","aria-label":d<0?"One day earlier":"One day later",onclick:()=>move(S.sd+d)},d<0?"\u2039":"\u203a");
- sl.oninput=()=>move(+sl.value);box.append(el("div",{class:"stick"},say,el("div",{class:"step"},step(-1),sl,step(1))));
- for(const y of S.all?M.years:M.years.slice(0,8)){const s=M.by[y],i=S.slots.indexOf(y),on=i>=0,open=y===M.cur&&!M.done,a=when(s,.05),b=when(s,open?1:.95),h=when(s,.5),col=on?`var(--s${i+1})`:"",x=open?null:str(s),at=el("span",{class:"at"});
+ sl.oninput=()=>move(+sl.value);if(!S.oc)box.append(el("div",{class:"stick"},say,el("div",{class:"step"},step(-1),sl,step(1))));
+ for(const y of S.all?M.years:M.years.slice(0,8)){const s=M.by[y],i=S.slots.indexOf(y),on=i>=0,open=y===M.cur&&!M.done,a=when(s,.05),b=when(s,open?1:.95),h=when(s,.5),col=on?`var(--s${i+1})`:"",x=open?null:str(s),at=el("span",{class:"at",hidden:S.oc});
   box.append(el("button",{class:"row","aria-pressed":on,onclick:()=>{if(on){if(S.slots.filter(Boolean).length>1)S.slots[i]=null}else{let f=[0,1,2,3].find(k=>!S.slots[k]);if(f==null)f=3;S.slots[f]=y}const t=scrollY;draw();scrollTo(0,t)}},
    el("span",{class:"t"},el("span",{},el("i",{style:on?`background:${col};border-color:${col}`:null}),el("b",{},M.lab(y))),el("span",{},`${fmt(M.cut?within(s,M.a,M.z):s.total)} ${unit}${M.cut?" in these months":open?" so far":""}`)),
-   scrub(el("span",{class:"bar",style:"display:block"},x&&thin(x.a,x.b),x&&x.pre&&thin(x.L[0][0],x.a,"o"),x&&x.post&&thin(x.b,x.L.at(-1)[0],"o"),el("u",{style:`left:${pct(a)}%;width:${Math.max(.8,pct(b)-pct(a))}%;${on?`background:${col}`:""}`}),open?null:el("s",{style:`left:${pct(h)}%`})),i=>{at.textContent=open?i>M.curDay?"Not counted yet":`${fmt(upTo(s,i))} so far`:`${pc(share(s,i))} in, ${fmt(upTo(s,i))} ${unit}`}),at,
+   scrub(el("span",{class:"bar",style:"display:block"},x&&thin(x.a,x.b),x&&x.pre&&thin(x.L[0][0],x.a,"o"),x&&x.post&&thin(x.b,x.L.at(-1)[0],"o"),el("u",{style:`left:${pct(a)}%;width:${Math.max(.8,pct(b)-pct(a))}%;${on?`background:${col}`:""}`}),open?null:el("s",{style:`left:${pct(h)}%`})),i=>{{const d="By "+dstr(M.start(M.cur)+i*DAY)+": ";at.textContent=d+(open?i>M.curDay?"not counted yet":`${fmt(upTo(s,i))} ${unit}`:`${pc(share(M,s,i))} in, ${fmt(by(M,s,i))} ${unit}`)}}),at,
    open?el("span",{class:"dt"},el("span",{},"Still arriving, so no dates yet")):dts(y,a,h,b),
    x&&x.L.length?el("span",{class:"st"},el("span",{},"Outliers"+(x.pre?`: ${fmt(x.pre)} early, from ${dstr(M.start(y)+x.L[0][0]*DAY)}`:"")),el("span",{},x.post?`${fmt(x.post)} late, to ${dstr(M.start(y)+x.L.at(-1)[0]*DAY)}`:"")):null))}
- move(S.sd==null?(!M.done&&M.by[M.cur]&&M.curDay>=lo*7?M.curDay:M.live.length?Math.round(median(M.live.map(s=>when(s,.5)))):Math.round((lo+hi)/2*7)):S.sd);
+ if(!S.oc)move(startDay(M,lo,hi));
  if(M.years.length>8)box.append(el("button",{class:"plain",onclick:()=>{S.all=!S.all;draw()}},S.all?"Show recent seasons":`Show all ${M.years.length} seasons`));
  return box}
 
