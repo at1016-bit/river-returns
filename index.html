@@ -24,7 +24,7 @@ p{margin:0}.soft{color:var(--soft);font-size:15px}
 button,select{font:inherit;color:inherit}
 button:focus-visible,select:focus-visible,svg:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.rv{display:block;margin:12px 0 0}.rv select{font:800 32px/1.1 "Avenir Next Condensed","Avenir Next","Arial Narrow",sans-serif;min-height:58px}
-.esc{margin-top:20px}.esc h3,.esc>button{font:700 22px/1.2 "Avenir Next Condensed","Avenir Next","Arial Narrow",sans-serif;margin:0;padding:6px 0;background:none;border:0;text-align:left}.esc>button{text-decoration:underline;text-decoration-color:var(--typ-line);text-underline-offset:4px;min-height:44px}.esc table{table-layout:fixed}.esc th:first-child{width:38%}.esc th:nth-child(2){width:26%}.esc td:first-child small{white-space:normal}.esc small{white-space:nowrap;display:block;font-size:14px;color:var(--soft);font-weight:400}.esc td{padding:8px 0 8px 8px;height:auto;vertical-align:top;line-height:1.3}.esc td:first-child{padding-left:0}.esc th{font-size:14px}.esc td b{font-size:19px}
+.esc{margin-top:20px}.esc h3,.esc>button{font:700 22px/1.2 "Avenir Next Condensed","Avenir Next","Arial Narrow",sans-serif;margin:0;padding:6px 0;background:none;border:0;text-align:left}.esc>button{text-decoration:underline;text-decoration-color:var(--typ-line);text-underline-offset:4px;min-height:44px}.esc table{table-layout:fixed}.esc th:first-child{width:31%}.esc th:nth-child(2){width:25%}.esc th:nth-child(4){width:24%}.esc td:nth-child(n+3) small{white-space:normal;font-size:13px}.esc td:first-child small{white-space:normal}.esc small{white-space:nowrap;display:block;font-size:14px;color:var(--soft);font-weight:400}.esc td{padding:8px 0 8px 8px;height:auto;vertical-align:top;line-height:1.3}.esc td:first-child{padding-left:0}.esc th{font-size:14px}.esc td b{font-size:19px}
 .go{padding:14px 0 12px;border-top:1px solid var(--line)}.go h3{margin:0;font-size:19px;line-height:1.3}.go .d{font:700 24px/1.2 "Avenir Next Condensed","Avenir Next","Arial Narrow",sans-serif;margin:2px 0}
 .yr{position:relative;height:14px;margin:8px 0 2px;background:var(--typ);border-radius:2px;overflow:hidden}.yr u,.yr em{position:absolute;top:0;bottom:0}.yr em{background:var(--typ-line)}.yr u{background:var(--s1)}.yr s{position:absolute;top:0;bottom:0;width:3px;background:var(--ink)}
 .mo{display:flex;font-size:13px;color:var(--soft)}.mo span{flex:1}
@@ -250,8 +250,11 @@ const place=f=>f.toLowerCase().replace(/(^|[ (])[a-z]/g,c=>c.toUpperCase()).repl
 const runName=k=>{const r=RUNS.find(r=>r.k===(ALIAS[k]||k));if(r)return r.n;const[a,b]=k.split("|");return b==="NA"?a:`${a}, ${b.toLowerCase()}`};
 /* rows as the weekly report lists them, through day `cut` */
 function report(cut){
- const g={},top={};for(const[d,f,k,st,o,by,a,j]of E){if(d*DAY>cut)continue;if(/^Rainbow|^Dolly/.test(k))continue;top[k]=Math.max(top[k]||0,by);
-  const x=g[[f,k,st,o,by].join("~")]??={f,k,st,o,by,a:0,j:0,w:0,p:0,last:0};x.a+=a;x.j+=j;x.last=Math.max(x.last,d);const ago=cut/DAY-d;if(ago<7)x.w+=a;else if(ago<14)x.p+=a}
+ const g={},top={},fd={};for(const[d,f,k,st,o,by,a,j]of E){if(d*DAY>cut)continue;const wkNo=(cut/DAY-d)/7|0;if(a+j>0&&wkNo<2)(fd[f]??=[new Set,new Set])[wkNo].add(d);if(/^Rainbow|^Dolly/.test(k))continue;top[k]=Math.max(top[k]||0,by);
+  const x=g[[f,k,st,o,by].join("~")]??={f,k,st,o,by,a:0,j:0,w:0,p:0,last:0,days:[new Set,new Set]};x.a+=a;x.j+=j;x.last=Math.max(x.last,d);if(a+j>0&&wkNo<2)x.days[wkNo].add(d);const ago=cut/DAY-d;if(ago<7)x.w+=a;else if(ago<14)x.p+=a}
+ /* note under each weekly number: the days counted, or that the trap counted nothing at all */
+ const note=(x,i)=>{const n=[...x.days[i]].sort((a,b)=>a-b);if(!n.length)return fd[x.f]&&fd[x.f][i].size?"":"no counts";if(n.length>2)return n.length+" days";const m=dstr(n[0]*DAY);return n.length===1?m:m+(new Date(n[0]*DAY).getUTCMonth()===new Date(n[1]*DAY).getUTCMonth()?", "+new Date(n[1]*DAY).getUTCDate():", "+dstr(n[1]*DAY))};
+ for(const x of Object.values(g))x.note=[note(x,0),note(x,1)];
  return Object.values(g).filter(x=>x.by===top[x.k]&&x.a+x.j>0&&cut/DAY-x.last<300)}
 function drawNow(){
  const thu=thursday(),all=S.rep===-1,rep=thu-S.rep*7*DAY,cut=all?LAST:rep-DAY,R=report(cut),newest=E.reduce((m,r)=>Math.max(m,r[0]),0)*DAY;
@@ -262,7 +265,7 @@ function drawNow(){
    return el("div",{class:"esc"},can?el("button",{onclick:()=>pick(id)},runName(k)):el("h3",{},runName(k)),
     el("table",{},el("thead",{},el("tr",{},el("th",{},"Trap or hatchery"),el("th",{},"Season total"),...(wks?[el("th",{},all?"Last 7 days":"This week"),el("th",{},"Week before")]:[el("th",{},"Last fish")]))),
      el("tbody",{},...xs.map(x=>{const twin=xs.some(z=>z!==x&&z.f===x.f&&z.o===x.o);return el("tr",{},el("td",{},place(x.f),el("small",{},({H:"Hatchery",W:"Wild",U:"Origin unknown",M:"Mixed"}[x.o]||x.o)+(twin?`, ${x.st}`:""))),
-      el("td",{},el("b",{},fmt(x.a)),x.j?el("small",{},`${fmt(x.j)} jacks`):null),...(wks?[el("td",{},sign(x.w)),el("td",{},sign(x.p))]:[el("td",{},dstr(x.last*DAY))]))}))))})};
+      el("td",{},el("b",{},fmt(x.a)),x.j?el("small",{},`${fmt(x.j)} jacks`):null),...(wks?[x.w,x.p].map((v,i)=>el("td",{},sign(v),x.note[i]?el("small",{},x.note[i]):null)):[el("td",{},dstr(x.last*DAY))]))}))))})};
  const act=R.filter(x=>x.w||x.p),ak=new Set(act.map(x=>x.k)),A=R.filter(x=>ak.has(x.k)),O=R.filter(x=>!ak.has(x.k)),kids=[sel];
  if(!E.length)kids.push(el("p",{class:"ask"},"No weekly totals loaded yet. Connect to the internet and reopen the app."));else{
   kids.push(el("p",{class:"soft",style:"margin-top:10px"},all?`Every fish recorded through ${dstr(cut)}.`:`Fish recorded through ${dstr(cut)}, the day before the report. This week is ${wk(cut)}.`));
@@ -271,7 +274,7 @@ function drawNow(){
   if(O.length)kids.push(el("details",{},el("summary",{},`Runs with no change (${new Set(O.map(x=>x.k)).size})`),...table(O,0)));
   const sh=RIVER.facilities.filter(f=>RIVERS.filter(r=>r.facilities.includes(f)).length>1&&R.some(x=>x.f===f));
   if(sh.length)kids.push(el("p",{class:"soft",style:"margin-top:14px"},`${sh.map(place).join(" and ")} also handles fish from other rivers. Its totals include them, as in the PDF.`));
-  kids.push(el("p",{class:"soft",style:"margin-top:14px"},"Totals count adults the way WDFW's weekly PDF does. Don't add the rows together: a fish trucked to another hatchery is counted at both. WDFW also corrects past counts, so an older report shown here can differ from the PDF printed that week."))}
+  kids.push(el("p",{class:"soft",style:"margin-top:14px"},"The small dates show when fish were counted. Some traps count only once or twice a week, so a low week can mean a count is missing."),el("p",{class:"soft",style:"margin-top:10px"},"Totals count adults the way WDFW's weekly PDF does. Don't add the rows together: a fish trucked to another hatchery is counted at both. WDFW also corrects past counts, so an older report shown here can differ from the PDF printed that week."))}
  $("now").replaceChildren(...kids)}
 function seg(opts,v,set,label){return el("div",{class:"seg",role:"group","aria-label":label},...opts.map(([k,n])=>el("button",{"aria-pressed":v===k,onclick:()=>{set(k);draw()}},n)))}
 const RULES="https://wdfw.wa.gov/fishing/regulations/emergency-rules";
