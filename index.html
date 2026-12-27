@@ -52,10 +52,10 @@ svg text{fill:var(--soft);font-size:13px}
 .row{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 0 10px;min-height:56px}
 .row .t{display:flex;justify-content:space-between;gap:10px;font-size:15px}.row .t b{font-size:17px}
 .row .t i{display:inline-block;width:12px;height:12px;border:2px solid var(--typ-line);border-radius:3px;margin-right:7px;vertical-align:-1px}
-.dt{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin-top:8px}.dt span{color:var(--soft)}.dt b{font-weight:600;color:var(--ink)}
+.dt{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin-top:8px}.dt span{color:var(--soft);line-height:1.3}.dt span:nth-child(2){text-align:center}.dt span:nth-child(3){text-align:right}.dt b{display:block;font-size:17px;font-weight:600;color:var(--ink)}
 .typ{border-top:1px solid var(--line);padding:9px 0 10px}.typ .t{font-size:15px;display:flex;justify-content:space-between}.typ .t b{font-size:17px}
 .key{margin-bottom:12px}.key i{display:inline-block;width:22px;margin-right:8px}.key .b{height:10px;background:var(--typ-line);border-radius:2px}.key .l{height:2px;background:var(--typ-line);vertical-align:4px}.key .o{border-top:2px dotted var(--soft);vertical-align:4px}
-.bar em{position:absolute;top:4px;height:2px;background:var(--typ-line)}.bar em.o{height:0;background:none;border-top:2px dotted var(--soft)}.st{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--soft);margin-top:2px}
+.bar em{position:absolute;top:4px;height:2px;background:var(--typ-line)}.bar em.o{height:0;background:none;border-top:2px dotted var(--soft)}.st{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--soft);margin-top:5px}
 .bar{position:relative;height:10px;margin:7px 2.2% 0 12.2%;border-radius:2px}
 .bar u{position:absolute;top:0;bottom:0;background:var(--typ-line);border-radius:2px;min-width:3px}
 .bar s{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;background:var(--ink)}
@@ -219,7 +219,7 @@ function model(){
 const within=(s,a,z)=>s.days.reduce((t,v,i)=>i>=a&&i<=z?t+v:t,0);
 /* days each trap counted fish in week i of season y */
 function counted(M,y,i){const s=M.by[y],b=M.start(y)/DAY+i*7;return Object.keys(s.tr).filter(t=>s.tr[t]>0&&C[t]).sort((p,q)=>s.tr[q]-s.tr[p]).map(t=>{let n=0;for(let d=0;d<7;d++)n+=C[t].has(b+d);return[t,n,s.tr[t]/s.total]})}
-const missed=(M,y,i)=>{const s=M.by[y];return i*7+6>=when(s,.1)&&i*7<=when(s,.9)&&(M.start(y)/DAY+i*7+6)*DAY<=LAST&&counted(M,y,i).some(c=>c[2]>=.1&&!c[1])};
+const missed=(M,y,i)=>{const s=M.by[y];return i*7+6>=when(s,.05)&&i*7<=when(s,.95)&&(M.start(y)/DAY+i*7+6)*DAY<=LAST&&counted(M,y,i).some(c=>c[2]>=.1&&!c[1])};
 /* shortest stretch holding half of a typical run, from the last ten seasons */
 function best(run,o){
  const {ys,start,cur}=frame(run),by=seasons(run,OR[o],"",1),L=ys.map(y=>by[y]).filter(s=>s&&s.total>0),typ=median(ys.map(y=>by[y]?by[y].total:0));
@@ -229,7 +229,7 @@ function best(run,o){
  const at=p=>cum.findIndex(v=>v>=T*p)-1,md=L.map(s=>when(s,.5));
  let y=cur;if(start(y)+Z*DAY<TODAY)y++;if(run.odd&&y%2===0)y++;
  const share=m=>{let t=0;for(let i=0;i<366;i++)if(new Date(start(2001)+i*DAY).getUTCMonth()===m-1)t+=c[i];return t/T};
- return{run,typ,A,Z,lo:at(.1),hi:at(.9),from:start(y)+A*DAY,to:start(y)+Z*DAY,y,early:Math.min(...md),late:Math.max(...md),n:L.length,share,start}}
+ return{run,typ,A,Z,lo:at(.05),hi:at(.95),from:start(y)+A*DAY,to:start(y)+Z*DAY,y,early:Math.min(...md),late:Math.max(...md),n:L.length,share,start}}
 
 /* ---------- Screens ---------- */
 function el(t,a={},...k){const e=document.createElement(t);for(const[x,v]of Object.entries(a))x==="class"?e.className=v:x.startsWith("on")?e[x]=v:x.startsWith("aria-")?e.setAttribute(x,String(v)):v===true?e.setAttribute(x,""):v!=null&&v!==false&&e.setAttribute(x,v);e.append(...k.filter(x=>x!=null&&x!==false&&x!==0));return e}
@@ -261,11 +261,11 @@ function drawGo(){
  const pos=t=>{const d=new Date(t);return(t-utc(d.getUTCFullYear(),1,1))/DAY/365*100};
  const span=(tag,a,b)=>{const p=pos(a),q=pos(b)+.27;return p<=q?[el(tag,{style:`left:${p}%;width:${q-p}%`})]:[el(tag,{style:`left:${p}%;width:${100-p}%`}),el(tag,{style:`left:0;width:${q}%`})]};
  for(const b of L){const s=b.start(b.y);kids.push(el("div",{class:"go"},el("h3",{},b.run.n),el("p",{class:"d"},`${dstr(b.from)} to ${dstr(b.to,b.run.odd)}`),
-   el("div",{class:"yr",role:"img","aria-label":`Middle 80% of the run: ${dstr(s+b.lo*DAY)} to ${dstr(s+b.hi*DAY)}`},...span("em",s+b.lo*DAY,s+b.hi*DAY),...span("u",b.from,b.to),el("s",{style:`left:${pos(TODAY)}%`})),
+   el("div",{class:"yr",role:"img","aria-label":`Middle 90% of the run: ${dstr(s+b.lo*DAY)} to ${dstr(s+b.hi*DAY)}`},...span("em",s+b.lo*DAY,s+b.hi*DAY),...span("u",b.from,b.to),el("s",{style:`left:${pos(TODAY)}%`})),
    el("div",{class:"mo","aria-hidden":"true"},...MON.map(m=>el("span",{},m[0]))),
    el("p",{class:"soft"},`${S.goM?`About ${fmt(b.sh*b.typ)} of ${fmt(b.typ)} adults usually arrive in ${mth}. `:`About ${fmt(b.typ)} adults in a typical season. `}The halfway date has ranged from ${dstr(s+b.early*DAY)} to ${dstr(s+b.late*DAY)} over ${b.n} seasons.`),
    el("button",{class:"plain",style:"margin-bottom:0",onclick:()=>pick(b.run.k)},"Compare seasons")))}
- if(L.length)kids.push(el("div",{class:"legend"},el("span",{},el("i",{style:"border-color:var(--s1);border-top-width:10px;vertical-align:0"}),"Best stretch"),el("span",{},el("i",{style:"border-color:var(--typ-line);border-top-width:10px;vertical-align:0"}),"Most of the run"),el("span",{},el("i",{style:"border-color:var(--ink);width:3px;border-top-width:12px;vertical-align:-1px"}),"Today")));
+ if(L.length)kids.push(el("div",{class:"legend"},el("span",{},el("i",{style:"border-color:var(--s1);border-top-width:10px;vertical-align:0"}),"Best stretch"),el("span",{},el("i",{style:"border-color:var(--typ-line);border-top-width:10px;vertical-align:0"}),"Main run"),el("span",{},el("i",{style:"border-color:var(--ink);width:3px;border-top-width:12px;vertical-align:-1px"}),"Today")));
  box.replaceChildren(...kids)}
 function drawCmp(){
  const have=runs().filter(r=>D.some(d=>d[1]===r.k&&d[4]>0));if(!have.length){$("out").replaceChildren(el("p",{class:"ask"},"No salmon or steelhead on record here."));return}
@@ -331,19 +331,19 @@ function chart(M,unit){
  return box}
 function strips(M,unit){
  const[lo,hi]=domain(M),pct=d=>Math.max(0,Math.min(100,(d/7-lo)/(hi-lo)*100)),box=el("div",{},el("h2",{},"When each season's fish arrived"),el("p",{class:"soft",style:"margin-bottom:10px"},"Tap up to four seasons to draw them on the chart."),
-  el("div",{class:"key soft"},...[["b","Main run, the middle 80%"],["l","Early and late fish"],["o","Outliers, the first and last 1%"]].map(([c,t])=>el("div",{},el("i",{class:c}),t))));
+  el("div",{class:"key soft"},...[["b","Main run, the middle 90%"],["l","Early and late fish"],["o","Outliers, the first and last 1%"]].map(([c,t])=>el("div",{},el("i",{class:c}),t))));
  /* outliers: fish outside the first and last 1% of a finished season */
  const str=s=>{const a=when(s,.01),b=when(s,.99),L=[];s.days.forEach((v,i)=>{if(v>0&&(i<a||i>b))L.push([i,v])});const n=f=>L.filter(f).reduce((t,x)=>t+x[1],0);return{a,b,L,pre:n(x=>x[0]<a),post:n(x=>x[0]>b)}};
  const thin=(a,b,c)=>pct(b)>pct(a)&&el("em",{class:c||"",style:`left:${pct(a)}%;width:${pct(b)-pct(a)}%`});
- const dts=(y,a,h,b)=>el("span",{class:"dt"},...[["Start",a],["Half",h],["End",b]].map(([n,d])=>el("span",{},n+" ",el("b",{},dstr(M.start(y)+d*DAY)))));
- if(M.live.length>=3){const q=x=>median(M.live.map(s=>when(s,x))),a=q(.1),h=q(.5),b=q(.9);
+ const dts=(y,a,h,b)=>el("span",{class:"dt"},...[["Main run start",a],["Half",h],["Main run end",b]].map(([n,d])=>el("span",{},n+" ",el("b",{},dstr(M.start(y)+d*DAY)))));
+ if(M.live.length>=3){const q=x=>median(M.live.map(s=>when(s,x))),a=q(.05),h=q(.5),b=q(.95);
   box.append(el("div",{class:"typ"},el("div",{class:"t"},el("b",{},"Typical season"),el("span",{},`${fmt(median(M.past.map(s=>M.cut?within(s,M.a,M.z):s.total)))} ${unit}${M.cut?" in these months":""}`)),
    el("div",{class:"bar"},thin(q(.01),q(.99)),el("u",{style:`left:${pct(a)}%;width:${Math.max(.8,pct(b)-pct(a))}%`}),el("s",{style:`left:${pct(h)}%`})),dts(M.cur,a,h,b)))}
- for(const y of S.all?M.years:M.years.slice(0,8)){const s=M.by[y],i=S.slots.indexOf(y),on=i>=0,open=y===M.cur&&!M.done,a=when(s,.1),b=when(s,open?1:.9),h=when(s,.5),col=on?`var(--s${i+1})`:"",x=open?null:str(s);
+ for(const y of S.all?M.years:M.years.slice(0,8)){const s=M.by[y],i=S.slots.indexOf(y),on=i>=0,open=y===M.cur&&!M.done,a=when(s,.05),b=when(s,open?1:.95),h=when(s,.5),col=on?`var(--s${i+1})`:"",x=open?null:str(s);
   box.append(el("button",{class:"row","aria-pressed":on,onclick:()=>{if(on){if(S.slots.filter(Boolean).length>1)S.slots[i]=null}else{let f=[0,1,2,3].find(k=>!S.slots[k]);if(f==null)f=3;S.slots[f]=y}const t=scrollY;draw();scrollTo(0,t)}},
    el("span",{class:"t"},el("span",{},el("i",{style:on?`background:${col};border-color:${col}`:null}),el("b",{},M.lab(y))),el("span",{},`${fmt(M.cut?within(s,M.a,M.z):s.total)} ${unit}${M.cut?" in these months":open?" so far":""}`)),
    el("span",{class:"bar",style:"display:block"},x&&thin(x.a,x.b),x&&x.pre&&thin(x.L[0][0],x.a,"o"),x&&x.post&&thin(x.b,x.L.at(-1)[0],"o"),el("u",{style:`left:${pct(a)}%;width:${Math.max(.8,pct(b)-pct(a))}%;${on?`background:${col}`:""}`}),open?null:el("s",{style:`left:${pct(h)}%`})),open?el("span",{class:"dt"},el("span",{},"Still arriving, so no dates yet")):dts(y,a,h,b),
-   x&&x.L.length?el("span",{class:"st"},el("span",{},x.pre?`${fmt(x.pre)} early, from ${dstr(M.start(y)+x.L[0][0]*DAY)}`:""),el("span",{},x.post?`${fmt(x.post)} late, to ${dstr(M.start(y)+x.L.at(-1)[0]*DAY)}`:"")):null))}
+   x&&x.L.length?el("span",{class:"st"},el("span",{},"Outliers"+(x.pre?`: ${fmt(x.pre)} early, from ${dstr(M.start(y)+x.L[0][0]*DAY)}`:"")),el("span",{},x.post?`${fmt(x.post)} late, to ${dstr(M.start(y)+x.L.at(-1)[0]*DAY)}`:"")):null))}
  if(M.years.length>8)box.append(el("button",{class:"plain",onclick:()=>{S.all=!S.all;draw()}},S.all?"Show recent seasons":`Show all ${M.years.length} seasons`));
  return box}
 
