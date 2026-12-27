@@ -24,6 +24,7 @@ p{margin:0}.soft{color:var(--soft);font-size:15px}
 button,select{font:inherit;color:inherit}
 button:focus-visible,select:focus-visible,svg:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.rv{display:block;margin:12px 0 0}.rv select{font:800 32px/1.1 "Avenir Next Condensed","Avenir Next","Arial Narrow",sans-serif;min-height:58px}
+.esc{margin-top:20px}.esc h3,.esc>button{font:700 22px/1.2 "Avenir Next Condensed","Avenir Next","Arial Narrow",sans-serif;margin:0;padding:6px 0;background:none;border:0;text-align:left}.esc>button{text-decoration:underline;text-decoration-color:var(--typ-line);text-underline-offset:4px;min-height:44px}.esc table{table-layout:fixed}.esc th:first-child{width:38%}.esc th:nth-child(2){width:26%}.esc td:first-child small{white-space:normal}.esc small{white-space:nowrap;display:block;font-size:14px;color:var(--soft);font-weight:400}.esc td{padding:8px 0 8px 8px;height:auto;vertical-align:top;line-height:1.3}.esc td:first-child{padding-left:0}.esc th{font-size:14px}.esc td b{font-size:19px}
 .go{padding:14px 0 12px;border-top:1px solid var(--line)}.go h3{margin:0;font-size:19px;line-height:1.3}.go .d{font:700 24px/1.2 "Avenir Next Condensed","Avenir Next","Arial Narrow",sans-serif;margin:2px 0}
 .yr{position:relative;height:14px;margin:8px 0 2px;background:var(--typ);border-radius:2px;overflow:hidden}.yr u,.yr em{position:absolute;top:0;bottom:0}.yr em{background:var(--typ-line)}.yr u{background:var(--s1)}.yr s{position:absolute;top:0;bottom:0;width:3px;background:var(--ink)}
 .mo{display:flex;font-size:13px;color:var(--soft)}.mo span{flex:1}
@@ -74,7 +75,7 @@ details p{margin:0 0 10px}
 <main>
 <header><h1 id="title" class="vh"></h1><label class="rv"><span class="vh">River</span><select id="river"></select></label><p id="status" class="soft" role="status">Loading records from the state…</p><button id="retry" class="plain" hidden>Try again</button></header>
 <div id="app" hidden>
-<div class="tabs" role="tablist"><button role="tab" id="tNow">Now</button><button role="tab" id="tGo">Best times</button><button role="tab" id="tCmp">Compare seasons</button></div>
+<div class="tabs" role="tablist"><button role="tab" id="tNow">Escapement</button><button role="tab" id="tGo">Best times</button><button role="tab" id="tCmp">Compare</button></div>
 <section id="now"></section>
 <section id="go" hidden></section>
 <section id="cmp" hidden>
@@ -89,10 +90,10 @@ details p{margin:0 0 10px}
 <details><summary>How to read these numbers</summary>
 <p>Counts are fish handled at the traps. They show when fish reached a trap, not when they entered the river, and leave out fish that were caught or that spawned in the river.</p>
 <p>Many traps count fish only on certain days, so one day's number can be several days of arrivals. A hollow dot marks a week when a main trap counted nothing during the run. The smoothed line spreads each count over the days since that trap's last count, up to 14 days. It's an estimate.</p>
-<p>Best times come from the last ten seasons at the traps: the shortest stretch that holds half the run. Fish pass through the lower river before they reach a trap.</p>
+<p>Best times come from the last ten seasons, skipping any without trap records: the shortest stretch that holds half the run. Fish pass through the lower river before they reach a trap.</p>
 <p>Fish trucked between hatcheries are counted once, where they were first trapped. WDFW's weekly PDF counts them again at each stop, so its totals can be higher. A fish released back into the river can be counted again if it's trapped again.</p>
 <p>Seasons start in 2004, because earlier records often list the same fish under two facilities. Fish held as broodstock are left out.</p>
-<p>A typical season is the middle value of the ten seasons before the current one. All counts are preliminary, and WDFW revises them.</p>
+<p>A typical season is the middle value of the ten seasons before the current one, skipping any without trap records. All counts are preliminary, and WDFW revises them.</p>
 <p>Source: Washington Department of Fish and Wildlife, Hatchery Adult Salmon Returns, data.wa.gov. This is not a WDFW app.</p>
 </details>
 </div>
@@ -162,8 +163,8 @@ const FIRST=2004,API="https://data.wa.gov/resource/9q4e-xhag.json",MON=["January
 /* ------------------------------------------------------------------------------ */
 const $=i=>document.getElementById(i),DAY=864e5,fmt=n=>Math.round(n).toLocaleString("en-US");
 const utc=(y,m,d)=>Date.UTC(y,m-1,d),dstr=(t,y)=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC",...(y?{year:"numeric"}:{})});
-const n0=new Date(),TODAY=Date.UTC(n0.getFullYear(),n0.getMonth(),n0.getDate());
-let D=[],LAST=0,G={},C={},job=0,S={run:"Coho|Type S",origin:null,go:null,goM:0,trap:"",jacks:false,mode:"week",slots:[],all:false,from:0,to:0};
+const today=()=>{const n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())};let TODAY=today(),E=[],loaded=0;
+let D=[],LAST=0,G={},C={},job=0,S={run:"Coho|Type S",origin:null,go:null,goM:0,rep:0,trap:"",jacks:false,mode:"week",slots:[],all:false,from:0,to:0};
 
 function pack(rows,V){return rows.map(r=>{const t=r.trapsite||r.facility;if(SKIP.test(t))return null;const p=V.traps.find(x=>x[0].test(t));if(!p)return null;const k=r.species+"|"+(r.run||"NA");
  return[Date.parse(r.date.slice(0,10)+"T00:00Z")/DAY,ALIAS[k]||k,/^HATCH/.test(r.origin)?"H":/^WILD/.test(r.origin)?"W":"U",p[1],+r.a||0,+r.j||0]}).filter(Boolean)}
@@ -179,18 +180,24 @@ async function download(V){
  const j=await r.json();if(!Array.isArray(j)||j.length<5)throw Error("The state's site sent back too few records");
  if(j.length>=50000)throw Error("More records than expected, so some would be missing");
  return pack(j,V)}
-function use(rows){D=rows.filter(r=>r[0]*DAY<=TODAY);LAST=D.reduce((m,r)=>Math.max(m,r[0]),0)*DAY;
+/* Weekly-report totals: trapped plus trucked in, by facility, stock and brood year */
+async function downloadE(V){
+ const q=new URLSearchParams({$select:"date,facility,species,run,stock,origin,brood_year,sum(adult_count) as a,sum(jack_count) as j",
+  $where:`facility in(${V.facilities.map(f=>`'${f}'`).join()}) and event in('Trap Estimate','Adult Receive') and date>='${new Date(TODAY-460*DAY).toISOString().slice(0,10)}'`,$group:"date,facility,species,run,stock,origin,brood_year",$order:"date",$limit:50000});
+ const r=await fetch(API+"?"+q);if(!r.ok)throw Error("The state's site answered with error "+r.status);
+ return(await r.json()).map(r=>[Date.parse(r.date.slice(0,10)+"T00:00Z")/DAY,r.facility,r.species+"|"+(r.run||"NA"),r.stock||"",(r.origin||"U")[0],+r.brood_year||0,+r.a||0,+r.j||0])}
+function use(rows,esc){E=(esc||[]).filter(r=>r[0]*DAY<=TODAY);D=rows.filter(r=>r[0]*DAY<=TODAY);LAST=D.reduce((m,r)=>Math.max(m,r[0]),0)*DAY;
  C={};G={};for(const r of D)if(r[4]+r[5]>0)(C[r[3]]??=new Set).add(r[0]); // days each trap counted any fish
  for(const t in C){let p=null;G[t]=new Map;for(const d of [...C[t]].sort((a,b)=>a-b)){G[t].set(d,p===null?1:Math.min(14,d-p));p=d}}
  $("app").hidden=false;draw()}
 async function load(){
- const V=RIVER,me=++job;$("retry").hidden=true;$("title").textContent=V.name;
+ const V=RIVER,me=++job;TODAY=today();$("retry").hidden=true;$("title").textContent=V.name;
  let saved=null;try{saved=await store("readonly",s=>s.get(V.name))}catch(e){}
  if(me!==job)return;
- if(saved)use(saved.rows);else $("app").hidden=true;
+ if(saved)use(saved.rows,saved.esc);else $("app").hidden=true;
  $("status").textContent=saved?"Checking for new records…":"Loading records from the state…";
- try{const rows=await download(V);store("readwrite",s=>s.put({at:Date.now(),rows},V.name)).catch(()=>{});
-  if(me!==job)return;use(rows);$("status").textContent="Latest trap record: "+dstr(LAST,1)}
+ try{const[rows,esc]=await Promise.all([download(V),downloadE(V)]);loaded=Date.now();store("readwrite",s=>s.put({at:Date.now(),rows,esc},V.name)).catch(()=>{});
+  if(me!==job)return;use(rows,esc);$("status").textContent="Latest trap record: "+dstr(LAST,1)}
  catch(e){if(me!==job)return;$("retry").hidden=false;$("status").textContent=saved?`Couldn't get new records. Showing the ones saved ${new Date(saved.at).toLocaleDateString("en-US",{month:"short",day:"numeric"})}.`
   :`Couldn't load the records. ${navigator.onLine===false?"Connect to the internet":(e instanceof TypeError?"The state's site didn't respond":e.message)+". Wait a minute"}, then try again.`}}
 
@@ -203,14 +210,16 @@ function seasons(run,origins,trap,smooth){ // {year:{days:[fish by day of season
   const n=smooth&&v>0?G[r[3]].get(r[0])||1:1;for(let i=0;i<n;i++){const q=Math.max(0,d-i);s.days[q]=(s.days[q]||0)+v/n}}
  return o}
 const OR={H:["H"],W:["W"],B:["H","W"],U:["U"],A:["H","W","U"]};
-function frame(run){const ny=new Date(TODAY).getUTCFullYear(),cur=TODAY>=utc(ny,run.m,1)?ny:ny-1,ys=[];for(let y=cur-1;y>=FIRST&&ys.length<10;y--)if(!run.odd||y%2)ys.push(y);return{cur,ys,start:y=>utc(y,run.m,1)}}
+/* seasons when the chosen traps logged any fish; years without records aren't zero-fish years */
+function ran(a,b,trap){for(const t in C)if(!trap||t===trap)for(const d of C[t])if(d>=a&&d<b)return true;return false}
+function frame(run,trap){const ny=new Date(TODAY).getUTCFullYear(),cur=TODAY>=utc(ny,run.m,1)?ny:ny-1,ys=[];for(let y=cur-1,k=0;y>=FIRST&&k<10;y--)if(!run.odd||y%2){k++;if(ran(utc(y,run.m,1)/DAY,utc(y+1,run.m,1)/DAY,trap))ys.push(y)}return{cur,ys,start:y=>utc(y,run.m,1)}}
 const upTo=(s,d)=>s.days.reduce((a,v,i)=>i<=d?a+v:a,0);
 function when(s,p){let a=0;for(let i=0;i<s.days.length;i++){a+=s.days[i]||0;if(a>=s.total*p)return i}return 0}
 const median=a=>{a=[...a].sort((x,y)=>x-y);const n=a.length;return n?n%2?a[n>>1]:(a[n/2-1]+a[n/2])/2:0};
 function weekly(s,lastDay){const w=[];for(let i=0;i<53;i++)w[i]=i*7<=lastDay?0:null;s.days.forEach((v,i)=>w[Math.min(52,i/7|0)]+=v);
  if(S.mode==="sum")for(let i=1;i<53;i++)if(w[i]!==null)w[i]+=w[i-1];return w}
 function model(){
- const run=runs().find(r=>r.k===S.run),or=OR[S.origin],by=seasons(run,or,S.trap),{cur,ys,start}=frame(run);
+ const run=runs().find(r=>r.k===S.run),or=OR[S.origin],by=seasons(run,or,S.trap),{cur,ys,start}=frame(run,S.trap);
  const wk=S.mode==="smooth"?seasons(run,or,S.trap,1):by,none={days:[],total:0,tr:{}};
  const past=ys.map(y=>by[y]||none),pastW=ys.map(y=>wk[y]||none),live=past.filter(s=>s.total>0),curDay=Math.round((LAST-start(cur))/DAY);
  const done=live.length>0&&(TODAY-start(cur))/DAY>median(live.map(s=>when(s,.99)))+21;
@@ -236,13 +245,34 @@ function el(t,a={},...k){const e=document.createElement(t);for(const[x,v]of Obje
 let tab="now";
 function draw(){for(const[b,s]of[["tNow","now"],["tGo","go"],["tCmp","cmp"]]){$(b).setAttribute("aria-selected",tab===s);$(s).hidden=tab!==s}({now:drawNow,go:drawGo,cmp:drawCmp})[tab]()}
 const pick=k=>{S.run=k;S.origin=null;S.slots=[];S.trap="";S.from=S.to=0;tab="cmp";draw();scrollTo(0,0)};
+const thursday=()=>TODAY-(new Date(TODAY).getUTCDay()+3)%7*DAY;
+const place=f=>f.toLowerCase().replace(/(^|[ (])[a-z]/g,c=>c.toUpperCase()).replace(/\b(Fcf|Pud)\b/g,c=>c.toUpperCase());
+const runName=k=>{const r=RUNS.find(r=>r.k===(ALIAS[k]||k));if(r)return r.n;const[a,b]=k.split("|");return b==="NA"?a:`${a}, ${b.toLowerCase()}`};
+/* rows as the weekly report lists them, through day `cut` */
+function report(cut){
+ const g={},top={};for(const[d,f,k,st,o,by,a,j]of E){if(d*DAY>cut)continue;if(/^Rainbow|^Dolly/.test(k))continue;top[k]=Math.max(top[k]||0,by);
+  const x=g[[f,k,st,o,by].join("~")]??={f,k,st,o,by,a:0,j:0,w:0,p:0,last:0};x.a+=a;x.j+=j;x.last=Math.max(x.last,d);const ago=cut/DAY-d;if(ago<7)x.w+=a;else if(ago<14)x.p+=a}
+ return Object.values(g).filter(x=>x.by===top[x.k]&&x.a+x.j>0&&cut/DAY-x.last<300)}
 function drawNow(){
- const from=LAST/DAY-13,m={};for(const r of D)if(r[0]>=from){const o=m[r[1]]??={H:0,W:0,U:0};o[r[2]]+=r[4]}
- const L=runs().filter(r=>m[r.k]&&m[r.k].H+m[r.k].W+m[r.k].U>0).sort((a,b)=>{const f=x=>m[x.k].H+m[x.k].W+m[x.k].U;return f(b)-f(a)}),u=L.some(r=>m[r.k].U);
- const tb=el("tbody");for(const r of L){const o=m[r.k];tb.append(el("tr",{},el("td",{},el("button",{onclick:()=>pick(r.k)},r.n)),el("td",{},fmt(o.H)),el("td",{},fmt(o.W)),u?el("td",{},fmt(o.U)):null))}
- $("now").replaceChildren(el("p",{class:"lead"},L.length?`Most common now: ${L[0].n.replace(/^./,c=>c.toLowerCase())}`:"No fish recorded in the last two weeks"),
-  el("p",{class:"soft"},`Adults trapped ${dstr(from*DAY)} to ${dstr(LAST)}, the latest two weeks on record${TODAY-LAST>45*DAY?". This river has no newer records":""}. Tap a run to compare seasons.`),
-  L.length?el("table",{},el("thead",{},el("tr",{},el("th",{},"Run"),el("th",{},"Hatchery"),el("th",{},"Wild"),u?el("th",{},"Not logged"):null)),tb):"")}
+ const thu=thursday(),all=S.rep===-1,rep=thu-S.rep*7*DAY,cut=all?LAST:rep-DAY,R=report(cut),newest=E.reduce((m,r)=>Math.max(m,r[0]),0)*DAY;
+ const sel=el("label",{class:"f"},"Weekly report",el("select",{onchange:e=>{S.rep=+e.target.value;draw()}},...Array.from({length:8},(_,i)=>el("option",{value:i,selected:S.rep===i},`${dstr(thu-i*7*DAY,1)}${i?"":" (latest)"}`)),el("option",{value:-1,selected:all},"All records so far")));
+ const sign=n=>n>0?"+"+fmt(n):n<0?"\u2212"+fmt(-n):"0",wk=e=>`${dstr(e-6*DAY)} to ${dstr(e)}`;
+ const table=(L,wks)=>{const by={};for(const x of L)(by[x.k]??=[]).push(x);const last=k=>Math.max(...by[k].map(x=>x.last));
+  return Object.keys(by).sort((a,b)=>last(b)-last(a)||by[b].reduce((t,x)=>t+x.w,0)-by[a].reduce((t,x)=>t+x.w,0)).map(k=>{const id=ALIAS[k]||k,can=RUNS.some(r=>r.k===id)&&D.some(d=>d[1]===id&&d[4]>0),xs=by[k].sort((a,b)=>b.a-a.a);
+   return el("div",{class:"esc"},can?el("button",{onclick:()=>pick(id)},runName(k)):el("h3",{},runName(k)),
+    el("table",{},el("thead",{},el("tr",{},el("th",{},"Trap or hatchery"),el("th",{},"Season total"),...(wks?[el("th",{},all?"Last 7 days":"This week"),el("th",{},"Week before")]:[el("th",{},"Last fish")]))),
+     el("tbody",{},...xs.map(x=>{const twin=xs.some(z=>z!==x&&z.f===x.f&&z.o===x.o);return el("tr",{},el("td",{},place(x.f),el("small",{},({H:"Hatchery",W:"Wild",U:"Origin unknown",M:"Mixed"}[x.o]||x.o)+(twin?`, ${x.st}`:""))),
+      el("td",{},el("b",{},fmt(x.a)),x.j?el("small",{},`${fmt(x.j)} jacks`):null),...(wks?[el("td",{},sign(x.w)),el("td",{},sign(x.p))]:[el("td",{},dstr(x.last*DAY))]))}))))})};
+ const act=R.filter(x=>x.w||x.p),ak=new Set(act.map(x=>x.k)),A=R.filter(x=>ak.has(x.k)),O=R.filter(x=>!ak.has(x.k)),kids=[sel];
+ if(!E.length)kids.push(el("p",{class:"ask"},"No weekly totals loaded yet. Connect to the internet and reopen the app."));else{
+  kids.push(el("p",{class:"soft",style:"margin-top:10px"},all?`Every fish recorded through ${dstr(cut)}.`:`Fish recorded through ${dstr(cut)}, the day before the report. This week is ${wk(cut)}.`));
+  if(!all&&newest<cut)kids.push(el("p",{class:"warn"},`The state's public records for this river stop at ${dstr(newest)}. The PDF may include a few newer fish.`));
+  kids.push(...(A.length?table(A,1):[el("p",{class:"ask"},"No fish were counted in these two weeks.")]));
+  if(O.length)kids.push(el("details",{},el("summary",{},`Runs with no change (${new Set(O.map(x=>x.k)).size})`),...table(O,0)));
+  const sh=RIVER.facilities.filter(f=>RIVERS.filter(r=>r.facilities.includes(f)).length>1&&R.some(x=>x.f===f));
+  if(sh.length)kids.push(el("p",{class:"soft",style:"margin-top:14px"},`${sh.map(place).join(" and ")} also handles fish from other rivers. Its totals include them, as in the PDF.`));
+  kids.push(el("p",{class:"soft",style:"margin-top:14px"},"Totals count adults the way WDFW's weekly PDF does. Don't add the rows together: a fish trucked to another hatchery is counted at both. WDFW also corrects past counts, so an older report shown here can differ from the PDF printed that week."))}
+ $("now").replaceChildren(...kids)}
 function seg(opts,v,set,label){return el("div",{class:"seg",role:"group","aria-label":label},...opts.map(([k,n])=>el("button",{"aria-pressed":v===k,onclick:()=>{set(k);draw()}},n)))}
 const RULES="https://wdfw.wa.gov/fishing/regulations/emergency-rules";
 function drawGo(){
@@ -357,6 +387,8 @@ $("tGo").onclick=()=>{tab="go";draw()};$("tNow").onclick=()=>{tab="now";draw()};
 $("run").onchange=e=>{S.run=e.target.value;S.origin=null;S.slots=[];S.trap="";S.from=S.to=0;draw()};
 $("trap").onchange=e=>{S.trap=e.target.value;draw()};$("jacks").onchange=e=>{S.jacks=e.target.checked;draw()};
 $("retry").onclick=load;load();
+/* refresh when the app is reopened after an hour or more */
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&loaded&&Date.now()-loaded>36e5)load()});
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
