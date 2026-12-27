@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>River Returns</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="River Returns">
+<meta name="theme-color" content="#1c4a52">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light;--page:#e9eff0;--card:#fff;--ink:#12262b;--soft:#52686e;--line:#cfdbdd;--deep:#1c4a52;--on-deep:#fff;--typ:#dbe4e6;--typ-line:#8a9da2;
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0d1a1d;--card:#15262a;--ink:#e8f0f1;--soft:#9fb3b8;--line:#2c4248;--deep:#8fc7d1;--on-deep:#0d1a1d;--typ:#263b40;--typ-line:#6d868c;
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:400 17px/1.45 "Avenir Next",Avenir,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+h1{font:800 42px/1 "Avenir Next Condensed","Avenir Next","Arial Narrow",sans-serif;margin:0;letter-spacing:-.01em}
+h2{font-size:19px;line-height:1.3;margin:28px 0 4px}
+p{margin:0}.soft{color:var(--soft);font-size:15px}
+#status{margin-top:6px;min-height:22px}
+button,select{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,svg:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.rv{display:block;margin:12px 0 0}.rv select{font:800 32px/1.1 "Avenir Next Condensed","Avenir Next","Arial Narrow",sans-serif;min-height:58px}
+.go{padding:14px 0 12px;border-top:1px solid var(--line)}.go h3{margin:0;font-size:19px;line-height:1.3}.go .d{font:700 24px/1.2 "Avenir Next Condensed","Avenir Next","Arial Narrow",sans-serif;margin:2px 0}
+.yr{position:relative;height:14px;margin:8px 0 2px;background:var(--typ);border-radius:2px;overflow:hidden}.yr u,.yr em{position:absolute;top:0;bottom:0}.yr em{background:var(--typ-line)}.yr u{background:var(--s1)}.yr s{position:absolute;top:0;bottom:0;width:3px;background:var(--ink)}
+.mo{display:flex;font-size:13px;color:var(--soft)}.mo span{flex:1}
+.warn{border-left:4px solid var(--s2);padding:2px 0 2px 12px;margin:16px 0}a{color:inherit;text-underline-offset:3px}
+.tabs{display:flex;gap:22px;margin:18px 0 16px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;border-bottom:4px solid transparent;padding:10px 0;min-height:44px;font-weight:600;color:var(--soft)}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--deep)}
+select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:0 10px}
+label.f{display:block;font-size:15px;color:var(--soft)}label.f select{color:var(--ink);font-size:17px;margin-top:3px}
+.seg{display:flex;border:1px solid var(--deep);border-radius:6px;overflow:hidden;background:var(--card)}
+.seg button{flex:1;border:0;background:none;min-height:46px;padding:0 4px;font-weight:600}
+.seg button+button{border-left:1px solid var(--deep)}
+.seg button[aria-pressed=true]{background:var(--deep);color:var(--on-deep)}
+.ctl{display:grid;gap:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.chk{display:flex;align-items:center;gap:9px;min-height:48px}.chk input{width:22px;height:22px;accent-color:var(--deep)}
+.ask{margin-top:18px;padding:18px 0;font-size:19px;font-weight:600}
+.lead{font:700 27px/1.18 "Avenir Next Condensed","Avenir Next","Arial Narrow",sans-serif;margin:24px 0 6px}
+.panel{background:var(--card);margin:16px -16px 0;padding:14px 16px 6px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;margin:12px 0 4px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;margin-right:6px;vertical-align:4px}
+.legend i.b{height:12px;border:0;background:var(--typ);border-top:2px solid var(--typ-line);vertical-align:-1px}
+svg{display:block;width:100%;height:auto;touch-action:pan-y}
+svg text{fill:var(--soft);font-size:13px}
+#tip{min-height:52px;font-size:15px;padding:4px 0}#tip b{font-size:17px}#tip span{margin-right:14px;white-space:nowrap}
+#tip i{display:inline-block;width:12px;border-top:3px solid;vertical-align:4px;margin-right:5px}
+.row{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 0 10px;min-height:56px}
+.row .t{display:flex;justify-content:space-between;gap:10px;font-size:15px}.row .t b{font-size:17px}
+.row .t i{display:inline-block;width:12px;height:12px;border:2px solid var(--typ-line);border-radius:3px;margin-right:7px;vertical-align:-1px}
+.bar{position:relative;height:10px;margin:7px 2.2% 0 12.2%;background:var(--page);border-radius:2px}
+.bar u{position:absolute;top:0;bottom:0;background:var(--typ-line);border-radius:2px;min-width:3px}
+.bar s{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;background:var(--ink)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-weight:400;color:var(--soft);font-size:15px;text-align:right;padding:6px 0 6px 8px;vertical-align:bottom}
+td{border-top:1px solid var(--line);text-align:right;padding:0 0 0 8px;height:52px}th:first-child,td:first-child{text-align:left;padding-left:0}
+td button{background:none;border:0;padding:0;min-height:52px;width:100%;text-align:left;font-weight:600;text-decoration:underline;text-decoration-color:var(--typ-line);text-underline-offset:4px}
+.wk td{height:34px;font-size:15px}.scroll{overflow-x:auto}
+.plain{background:none;border:1px solid var(--deep);border-radius:6px;min-height:46px;padding:0 16px;font-weight:600;margin:10px 0}
+details{border-top:1px solid var(--line);margin-top:22px;padding-top:4px}summary{font-weight:600;min-height:44px;padding:10px 0;cursor:pointer}
+details p{margin:0 0 10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="title" class="vh"></h1><label class="rv"><span class="vh">River</span><select id="river"></select></label><p id="status" class="soft" role="status">Loading records from the state…</p><button id="retry" class="plain" hidden>Try again</button></header>
+<div id="app" hidden>
+<div class="tabs" role="tablist"><button role="tab" id="tNow">Now</button><button role="tab" id="tGo">Best times</button><button role="tab" id="tCmp">Compare seasons</button></div>
+<section id="now"></section>
+<section id="go" hidden></section>
+<section id="cmp" hidden>
+ <div class="ctl">
+  <label class="f">Run<select id="run"></select></label>
+  <div class="seg" id="origin" role="group" aria-label="Hatchery or wild"></div>
+  <div class="two"><label class="f">Trap<select id="trap"></select></label><label class="chk"><input type="checkbox" id="jacks">Count jacks</label></div>
+  <div class="two"><label class="f">From<select id="from"></select></label><label class="f">Through<select id="to"></select></label></div>
+ </div>
+ <div id="out"></div>
+</section>
+<details><summary>How to read these numbers</summary>
+<p>Counts are fish handled at the traps. They show when fish reached a trap, not when they entered the river, and leave out fish that were caught or that spawned in the river.</p>
+<p>Many traps count fish only on certain days, so one day's number can be several days of arrivals. A hollow dot marks a week when a main trap counted nothing during the run. The smoothed line spreads each count over the days since that trap's last count, up to 14 days. It's an estimate.</p>
+<p>Best times come from the last ten seasons at the traps: the shortest stretch that holds half the run. Fish pass through the lower river before they reach a trap.</p>
+<p>Fish trucked between hatcheries are counted once, where they were first trapped. WDFW's weekly PDF counts them again at each stop, so its totals can be higher. A fish released back into the river can be counted again if it's trapped again.</p>
+<p>Seasons start in 2004, because earlier records often list the same fish under two facilities. Fish held as broodstock are left out.</p>
+<p>A typical season is the middle value of the ten seasons before the current one. All counts are preliminary, and WDFW revises them.</p>
+<p>Source: Washington Department of Fish and Wildlife, Hatchery Adult Salmon Returns, data.wa.gov. This is not a WDFW app.</p>
+</details>
+</div>
+</main>
+<script>
+"use strict";
+/* ---------- River setup: correct or add rivers here ----------
+   [name, region, facilities, [[trap-site pattern, label], ...], options]
+   The pattern is tested against the trap site, or the facility when the trap site is blank. Unmatched records are left out.
+   ss:6 = summer steelhead season starts in June (they arrive from summer through the next spring). */
+const PS="Puget Sound and Strait",CO="Coast",LC="Lower Columbia",UC="Upper Columbia and Snake";
+const RIVERS=[
+["Nooksack River",PS,["KENDALL CR HATCHERY"],[[/^KENDALL/,"Kendall Creek Hatchery"]]],
+["Whatcom Creek",PS,["WHATCOM CR HATCHERY"],[[/^WHATCOM/,"Whatcom Creek Hatchery"]]],
+["Samish River",PS,["SAMISH HATCHERY"],[[/^SAMISH/,"Samish Hatchery"]]],
+["Skagit River",PS,["MARBLEMOUNT HATCHERY","BAKER LK HATCHERY"],[[/^BAKER|^AFT IN/,"Baker River trap"],[/^MARBLEMOUNT/,"Marblemount Hatchery"],[/^SKAGIT/,"Skagit River"]]],
+["Stillaguamish River",PS,["WHITEHORSE POND"],[[/^WHITEHORSE/,"Whitehorse Pond"]]],
+["Skykomish River",PS,["WALLACE R HATCHERY","SUNSET FALLS FCF","REITER PONDS"],[[/^WALLACE|^MAY CR/,"Wallace River Hatchery"],[/^SUNSET/,"Sunset Falls"],[/^REITER/,"Reiter Ponds"]]],
+["Snoqualmie River",PS,["TOKUL CR HATCHERY"],[[/^TOKUL/,"Tokul Creek Hatchery"]]],
+["Cedar River",PS,["CEDAR RIVER HATCHERY"],[[/^CEDAR/,"Cedar River"]]],
+["Issaquah Creek",PS,["ISSAQUAH HATCHERY"],[[/^ISSAQUAH/,"Issaquah Hatchery"]]],
+["Green River (Duwamish)",PS,["SOOS CREEK HATCHERY","ICY CR HATCHERY","PALMER HATCHERY"],[[/^SOOS/,"Soos Creek Hatchery"],[/^ICY/,"Icy Creek"],[/^PALMER|^GREEN R/,"Green River and Palmer"]]],
+["Puyallup River",PS,["VOIGHTS CR HATCHERY"],[[/^VOIGHTS/,"Voights Creek Hatchery"],[/^BUCKLEY/,"Buckley (White River)"]]],
+["Minter Creek",PS,["MINTER CR HATCHERY","HUPP SPRINGS REARING"],[[/^MINTER/,"Minter Creek Hatchery"]]],
+["Chambers Creek",PS,["GARRISON HATCHERY"],[[/^CHAMBERS/,"Chambers Creek trap"]]],
+["Deschutes River (Olympia)",PS,["TUMWATER FALLS HATCHERY"],[[/^TUMWATER|^DESCHUTES/,"Tumwater Falls"]]],
+["Skokomish River",PS,["GEORGE ADAMS HATCHERY","MCKERNAN HATCHERY"],[[/^GEORGE/,"George Adams Hatchery"],[/^MCKERNAN/,"McKernan Hatchery"]]],
+["Finch Creek (Hoodsport)",PS,["HOODSPORT HATCHERY"],[[/^HOODSPORT/,"Hoodsport Hatchery"]]],
+["Dungeness River",PS,["DUNGENESS HATCHERY","HURD CR HATCHERY"],[[/^DUNGENESS HATCHERY/,"Dungeness Hatchery"],[/DUNGENESS/,"Lower river traps"]]],
+["Elwha River",PS,["ELWHA HATCHERY"],[[/ELWHA/,"Elwha River and hatchery"]]],
+["Sol Duc River",CO,["SOLDUC HATCHERY"],[[/^SOLDUC/,"Sol Duc Hatchery"]]],
+["Bogachiel River",CO,["BOGACHIEL HATCHERY"],[[/^BOGACHIEL/,"Bogachiel Hatchery"]]],
+["Humptulips River",CO,["HUMPTULIPS HATCHERY"],[[/^HUMPTULIPS/,"Humptulips Hatchery"]]],
+["Wishkah River",CO,["MAYR BROTHERS REARIN"],[[/^MAYR/,"Mayr Brothers"]]],
+["Wynoochee River",CO,["TACOMA POWER WYNOOCHEE R DAM","LK ABERDEEN HATCHERY"],[[/WYNOOCHEE/,"Wynoochee Dam trap"]]],
+["Van Winkle Creek (Lake Aberdeen)",CO,["LK ABERDEEN HATCHERY"],[[/^LK ABERDEEN|^VAN WINKLE/,"Lake Aberdeen Hatchery"]]],
+["Satsop River",CO,["BINGHAM CR HATCHERY","SATSOP SPRINGS PONDS"],[[/^BINGHAM/,"Bingham Creek Hatchery"],[/^SATSOP/,"Satsop Springs"]]],
+["Skookumchuck River",CO,["SKOOKUMCHUCK HATCHERY","BINGHAM CR HATCHERY"],[[/^SKOOKUMCHUCK/,"Skookumchuck Dam and hatchery"]]],
+["Willapa River",CO,["FORKS CREEK HATCHERY"],[[/^FORKS/,"Forks Creek Hatchery"]]],
+["Nemah River",CO,["NEMAH HATCHERY"],[[/NEMAH|^WILLIAMS/,"Nemah Hatchery"]]],
+["Naselle River",CO,["NASELLE HATCHERY"],[[/^NASELLE/,"Naselle Hatchery"]]],
+["Grays River",LC,["GRAYS RIVER HATCHERY","GRAYS RIVER WEIR"],[[/^GRAYS RIVER HATCHERY|^FOSSIL/,"Grays River Hatchery"],[/^GRAYS/,"Grays River weir"]]],
+["Elochoman River",LC,["BEAVER CR HATCHERY","FOSTER RD TRAP","ELOCHOMAN HATCHERY","ELOCHOMAN SILL TRAP"],[[/^BEAVER/,"Beaver Creek Hatchery"],[/FOSTER/,"Foster Road trap"],[/^ELOCHOMAN/,"Elochoman Hatchery and sill"]]],
+["Cowlitz River",LC,["COWLITZ SALMON HATCHERY","COWLITZ TROUT HATCHERY"],[[/^COWLITZ TROUT/,"Cowlitz Trout Hatchery"],[/^COWLITZ/,"Cowlitz Salmon Hatchery"]]],
+["Toutle River",LC,["NORTH TOUTLE HATCHERY","NORTH TOUTLE FCF"],[[/^NORTH TOUTLE/,"North Toutle Hatchery"],[/^TOUTLE/,"Toutle collection facility"]]],
+["Kalama River",LC,["KALAMA FALLS HATCHERY","MODROW TRAP","FALLERT CR HATCHERY"],[[/^MODROW/,"Modrow trap"],[/^FALLERT/,"Fallert Creek Hatchery"],[/^KALAMA/,"Kalama Falls Hatchery"]]],
+["Lewis River",LC,["MERWIN DAM FCF","LEWIS RIVER HATCHERY","SPEELYAI HATCHERY","MERWIN HATCHERY"],[[/^MERWIN DAM/,"Merwin Dam"],[/^LEWIS/,"Lewis River Hatchery"],[/^SPEELYAI/,"Speelyai Creek"],[/^CEDAR/,"Cedar Creek"],[/^MERWIN/,"Merwin Hatchery"]]],
+["Washougal River",LC,["WASHOUGAL HATCHERY","WASHOUGAL RIVER FISH WEIR","SKAMANIA HATCHERY"],[[/^WASHOUGAL RIVER/,"Washougal weir"],[/^WASHOUGAL/,"Washougal Hatchery"],[/^SKAMANIA/,"Skamania Hatchery"]]],
+["Columbia at Hanford Reach",UC,["PRIEST RAPIDS HATCHERY","RINGOLD SPRINGS HATCHERY"],[[/^PRIEST/,"Priest Rapids"],[/^RINGOLD/,"Ringold Springs"],[/VERNITA/,"Vernita Bridge"]],{ss:6}],
+["Wenatchee River",UC,["EASTBANK HATCHERY","CHIWAWA HATCHERY"],[[/^DRYDEN/,"Dryden Dam"],[/^TUMWATER DAM/,"Tumwater Dam"],[/^CHIWAWA/,"Chiwawa River"],[/^WENATCHEE/,"Wenatchee River"]],{ss:6}],
+["Columbia at Wells Dam",UC,["EASTBANK HATCHERY","WELLS HATCHERY","METHOW HATCHERY"],[[/^WELLS/,"Wells Dam and hatchery"]],{ss:6}],
+["Snake River",UC,["LYONS FERRY HATCHERY"],[[/^LOWER GRANITE/,"Lower Granite Dam"],[/^LYONS/,"Lyons Ferry"]],{ss:6}],
+["Tucannon River",UC,["TUCANNON HATCHERY","LYONS FERRY HATCHERY"],[[/TUCANNON|^RAINBOW/,"Tucannon traps"]],{ss:6}],
+["Touchet River",UC,["DAYTON ACCLIMA. POND","LYONS FERRY HATCHERY"],[[/^DAYTON|^TOUCHET/,"Dayton trap"]],{ss:6}],
+["Grande Ronde River",UC,["COTTONWOOD CR POND"],[[/^COTTONWOOD/,"Cottonwood Creek"]],{ss:6}]
+].map(([name,area,facilities,traps,o])=>({name,area,facilities,traps,...o}));
+const SKIP=/BROODSTOCK/;
+/* key, label, month the season starts, options: x = season spans two years, odd = mainly odd years, lake = not a river fishery */
+const RUNS=[["Chinook|Spring","Spring Chinook",2],["Chinook|Summer","Summer Chinook",3],["Chinook|Fall","Fall Chinook",5],
+["Coho|Summer","Summer coho",6],["Coho|Type S","Early coho (Type S)",7],["Coho|NA","Coho",6],["Coho|Type N","Late coho (Type N)",7],["Coho|Late","Winter coho",9,{x:1}],
+["Steelhead|Summer","Summer steelhead",3],["Steelhead|Winter","Winter steelhead",9,{x:1}],["Steelhead|Winter-Late","Late winter steelhead",9,{x:1}],
+["Chum|NA","Chum",7],["Chum|Summer","Summer chum",6],["Pink|NA","Pink salmon",6,{odd:1}],["Sockeye|NA","Sockeye",5],["Cutthroat|Anadromous Coastal","Sea-run cutthroat",3],["Kokanee|NA","Kokanee",6,{lake:1}]].map(([k,n,m,o])=>({k,n,m,...o}));
+const ALIAS={"Chinook|Late":"Chinook|Fall","Chum|Fall":"Chum|NA","Chum|Late":"Chum|NA","Cutthroat|Searun":"Cutthroat|Anadromous Coastal","Pink|Odd Year":"Pink|NA","Pink|Summer":"Pink|NA","Pink|Even Year":"Pink|NA"};
+let RIVER=RIVERS.find(r=>r.name==="Lewis River");try{RIVER=RIVERS.find(r=>r.name===localStorage.getItem("river"))||RIVER}catch(e){}
+const runs=()=>RUNS.map(r=>r.k==="Steelhead|Summer"&&RIVER.ss?{...r,m:RIVER.ss,x:1}:r);
+const FIRST=2004,API="https://data.wa.gov/resource/9q4e-xhag.json",MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+/* ------------------------------------------------------------------------------ */
+const $=i=>document.getElementById(i),DAY=864e5,fmt=n=>Math.round(n).toLocaleString("en-US");
+const utc=(y,m,d)=>Date.UTC(y,m-1,d),dstr=(t,y)=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC",...(y?{year:"numeric"}:{})});
+const n0=new Date(),TODAY=Date.UTC(n0.getFullYear(),n0.getMonth(),n0.getDate());
+let D=[],LAST=0,G={},C={},job=0,S={run:"Coho|Type S",origin:null,go:null,goM:0,trap:"",jacks:false,mode:"week",slots:[],all:false,from:0,to:0};
+
+function pack(rows,V){return rows.map(r=>{const t=r.trapsite||r.facility;if(SKIP.test(t))return null;const p=V.traps.find(x=>x[0].test(t));if(!p)return null;const k=r.species+"|"+(r.run||"NA");
+ return[Date.parse(r.date.slice(0,10)+"T00:00Z")/DAY,ALIAS[k]||k,/^HATCH/.test(r.origin)?"H":/^WILD/.test(r.origin)?"W":"U",p[1],+r.a||0,+r.j||0]}).filter(Boolean)}
+/* saved copies, one per river */
+const db=new Promise((ok,no)=>{const q=indexedDB.open("river-returns",1);q.onupgradeneeded=()=>q.result.createObjectStore("r");q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});db.catch(()=>{});
+/* give up after 2 seconds: Safari sometimes leaves saved storage hanging */
+const store=(m,f)=>Promise.race([store0(m,f),new Promise((_,no)=>setTimeout(()=>no(Error("storage slow")),2000))]);
+const store0=async(m,f)=>{const s=(await db).transaction("r",m).objectStore("r");return new Promise((ok,no)=>{const q=f(s);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})};
+async function download(V){
+ const q=new URLSearchParams({$select:"date,facility,trapsite,species,run,origin,sum(adult_count) as a,sum(jack_count) as j",
+  $where:`facility in(${V.facilities.map(f=>`'${f}'`).join()}) and event='Trap Estimate' and date>='${FIRST}-01-01'`,$group:"date,facility,trapsite,species,run,origin",$order:"date",$limit:50000});
+ const r=await fetch(API+"?"+q);if(!r.ok)throw Error("The state's site answered with error "+r.status);
+ const j=await r.json();if(!Array.isArray(j)||j.length<5)throw Error("The state's site sent back too few records");
+ if(j.length>=50000)throw Error("More records than expected, so some would be missing");
+ return pack(j,V)}
+function use(rows){D=rows.filter(r=>r[0]*DAY<=TODAY);LAST=D.reduce((m,r)=>Math.max(m,r[0]),0)*DAY;
+ C={};G={};for(const r of D)if(r[4]+r[5]>0)(C[r[3]]??=new Set).add(r[0]); // days each trap counted any fish
+ for(const t in C){let p=null;G[t]=new Map;for(const d of [...C[t]].sort((a,b)=>a-b)){G[t].set(d,p===null?1:Math.min(14,d-p));p=d}}
+ $("app").hidden=false;draw()}
+async function load(){
+ const V=RIVER,me=++job;$("retry").hidden=true;$("title").textContent=V.name;
+ let saved=null;try{saved=await store("readonly",s=>s.get(V.name))}catch(e){}
+ if(me!==job)return;
+ if(saved)use(saved.rows);else $("app").hidden=true;
+ $("status").textContent=saved?"Checking for new records…":"Loading records from the state…";
+ try{const rows=await download(V);store("readwrite",s=>s.put({at:Date.now(),rows},V.name)).catch(()=>{});
+  if(me!==job)return;use(rows);$("status").textContent="Latest trap record: "+dstr(LAST,1)}
+ catch(e){if(me!==job)return;$("retry").hidden=false;$("status").textContent=saved?`Couldn't get new records. Showing the ones saved ${new Date(saved.at).toLocaleDateString("en-US",{month:"short",day:"numeric"})}.`
+  :`Couldn't load the records. ${navigator.onLine===false?"Connect to the internet":(e instanceof TypeError?"The state's site didn't respond":e.message)+". Wait a minute"}, then try again.`}}
+
+/* ---------- Numbers ---------- */
+const val=r=>r[4]+(S.jacks?r[5]:0);
+function seasons(run,origins,trap,smooth){ // {year:{days:[fish by day of season],total,tr:{trap:fish}}}
+ const o={};for(const r of D){if(r[1]!==run.k||!origins.includes(r[2])||(trap&&r[3]!==trap))continue;
+  const t=r[0]*DAY,y=new Date(t).getUTCFullYear(),Y=t>=utc(y,run.m,1)?y:y-1;if(Y<FIRST||(run.odd&&Y%2===0))continue;
+  const d=Math.round((t-utc(Y,run.m,1))/DAY),s=o[Y]??={days:[],total:0,tr:{}},v=val(r);s.total+=v;s.tr[r[3]]=(s.tr[r[3]]||0)+v;
+  const n=smooth&&v>0?G[r[3]].get(r[0])||1:1;for(let i=0;i<n;i++){const q=Math.max(0,d-i);s.days[q]=(s.days[q]||0)+v/n}}
+ return o}
+const OR={H:["H"],W:["W"],B:["H","W"],U:["U"],A:["H","W","U"]};
+function frame(run){const ny=new Date(TODAY).getUTCFullYear(),cur=TODAY>=utc(ny,run.m,1)?ny:ny-1,ys=[];for(let y=cur-1;y>=FIRST&&ys.length<10;y--)if(!run.odd||y%2)ys.push(y);return{cur,ys,start:y=>utc(y,run.m,1)}}
+const upTo=(s,d)=>s.days.reduce((a,v,i)=>i<=d?a+v:a,0);
+function when(s,p){let a=0;for(let i=0;i<s.days.length;i++){a+=s.days[i]||0;if(a>=s.total*p)return i}return 0}
+const median=a=>{a=[...a].sort((x,y)=>x-y);const n=a.length;return n?n%2?a[n>>1]:(a[n/2-1]+a[n/2])/2:0};
+function weekly(s,lastDay){const w=[];for(let i=0;i<53;i++)w[i]=i*7<=lastDay?0:null;s.days.forEach((v,i)=>w[Math.min(52,i/7|0)]+=v);
+ if(S.mode==="sum")for(let i=1;i<53;i++)if(w[i]!==null)w[i]+=w[i-1];return w}
+function model(){
+ const run=runs().find(r=>r.k===S.run),or=OR[S.origin],by=seasons(run,or,S.trap),{cur,ys,start}=frame(run);
+ const wk=S.mode==="smooth"?seasons(run,or,S.trap,1):by,none={days:[],total:0,tr:{}};
+ const past=ys.map(y=>by[y]||none),pastW=ys.map(y=>wk[y]||none),live=past.filter(s=>s.total>0),curDay=Math.round((LAST-start(cur))/DAY);
+ const done=live.length>0&&(TODAY-start(cur))/DAY>median(live.map(s=>when(s,.99)))+21;
+ const off=m=>Math.round((utc(m<run.m?2002:2001,m,1)-utc(2001,run.m,1))/DAY),a=S.from?off(S.from):0,z=S.to?(S.to%12+1===run.m?365:off(S.to%12+1)-1):365;
+ return{run,by,wk,cur,start,past,pastW,live,curDay,done,a,z,cut:!!(S.from||S.to),years:Object.keys(by).map(Number).filter(y=>by[y].total>0).sort((a,b)=>b-a),lab:y=>run.x?`${y}–${String(y+1).slice(2)}`:String(y)}}
+const within=(s,a,z)=>s.days.reduce((t,v,i)=>i>=a&&i<=z?t+v:t,0);
+/* days each trap counted fish in week i of season y */
+function counted(M,y,i){const s=M.by[y],b=M.start(y)/DAY+i*7;return Object.keys(s.tr).filter(t=>s.tr[t]>0&&C[t]).sort((p,q)=>s.tr[q]-s.tr[p]).map(t=>{let n=0;for(let d=0;d<7;d++)n+=C[t].has(b+d);return[t,n,s.tr[t]/s.total]})}
+const missed=(M,y,i)=>{const s=M.by[y];return i*7+6>=when(s,.1)&&i*7<=when(s,.9)&&(M.start(y)/DAY+i*7+6)*DAY<=LAST&&counted(M,y,i).some(c=>c[2]>=.1&&!c[1])};
+/* shortest stretch holding half of a typical run, from the last ten seasons */
+function best(run,o){
+ const {ys,start,cur}=frame(run),by=seasons(run,OR[o],"",1),L=ys.map(y=>by[y]).filter(s=>s&&s.total>0),typ=median(ys.map(y=>by[y]?by[y].total:0));
+ if(L.length<3||typ<20)return null;
+ const c=Array(366).fill(0);for(const s of L)s.days.forEach((v,i)=>{c[Math.min(365,i)]+=Math.max(0,v)/s.total/L.length});
+ const cum=[0];c.forEach((v,i)=>cum.push(cum[i]+v));const T=cum[366];let A=0,Z=365;for(let i=0,j=0;i<366;i++){while(j<366&&cum[j]-cum[i]<T*.5)j++;if(cum[j]-cum[i]<T*.5)break;if(j-1-i<Z-A){A=i;Z=j-1}}
+ const at=p=>cum.findIndex(v=>v>=T*p)-1,md=L.map(s=>when(s,.5));
+ let y=cur;if(start(y)+Z*DAY<TODAY)y++;if(run.odd&&y%2===0)y++;
+ const share=m=>{let t=0;for(let i=0;i<366;i++)if(new Date(start(2001)+i*DAY).getUTCMonth()===m-1)t+=c[i];return t/T};
+ return{run,typ,A,Z,lo:at(.1),hi:at(.9),from:start(y)+A*DAY,to:start(y)+Z*DAY,y,early:Math.min(...md),late:Math.max(...md),n:L.length,share,start}}
+
+/* ---------- Screens ---------- */
+function el(t,a={},...k){const e=document.createElement(t);for(const[x,v]of Object.entries(a))x==="class"?e.className=v:x.startsWith("on")?e[x]=v:x.startsWith("aria-")?e.setAttribute(x,String(v)):v===true?e.setAttribute(x,""):v!=null&&v!==false&&e.setAttribute(x,v);e.append(...k.filter(x=>x!=null));return e}
+let tab="now";
+function draw(){for(const[b,s]of[["tNow","now"],["tGo","go"],["tCmp","cmp"]]){$(b).setAttribute("aria-selected",tab===s);$(s).hidden=tab!==s}({now:drawNow,go:drawGo,cmp:drawCmp})[tab]()}
+const pick=k=>{S.run=k;S.origin=null;S.slots=[];S.trap="";S.from=S.to=0;tab="cmp";draw();scrollTo(0,0)};
+function drawNow(){
+ const from=LAST/DAY-13,m={};for(const r of D)if(r[0]>=from){const o=m[r[1]]??={H:0,W:0,U:0};o[r[2]]+=r[4]}
+ const L=runs().filter(r=>m[r.k]&&m[r.k].H+m[r.k].W+m[r.k].U>0).sort((a,b)=>{const f=x=>m[x.k].H+m[x.k].W+m[x.k].U;return f(b)-f(a)}),u=L.some(r=>m[r.k].U);
+ const tb=el("tbody");for(const r of L){const o=m[r.k];tb.append(el("tr",{},el("td",{},el("button",{onclick:()=>pick(r.k)},r.n)),el("td",{},fmt(o.H)),el("td",{},fmt(o.W)),u?el("td",{},fmt(o.U)):null))}
+ $("now").replaceChildren(el("p",{class:"lead"},L.length?`Most common now: ${L[0].n.replace(/^./,c=>c.toLowerCase())}`:"No fish recorded in the last two weeks"),
+  el("p",{class:"soft"},`Adults trapped ${dstr(from*DAY)} to ${dstr(LAST)}, the latest two weeks on record${TODAY-LAST>45*DAY?". This river has no newer records":""}. Tap a run to compare seasons.`),
+  L.length?el("table",{},el("thead",{},el("tr",{},el("th",{},"Run"),el("th",{},"Hatchery"),el("th",{},"Wild"),u?el("th",{},"Not logged"):null)),tb):"")}
+function seg(opts,v,set,label){return el("div",{class:"seg",role:"group","aria-label":label},...opts.map(([k,n])=>el("button",{"aria-pressed":v===k,onclick:()=>{set(k);draw()}},n)))}
+const RULES="https://wdfw.wa.gov/fishing/regulations/emergency-rules";
+function drawGo(){
+ const box=$("go"),ctl=el("div",{class:"ctl"},seg([["H","Hatchery"],["W","Wild"],["A","All fish"]],S.go,k=>S.go=k,"Hatchery or wild"),
+  el("label",{class:"f"},"When are you going?",el("select",{onchange:e=>{S.goM=+e.target.value;draw()}},el("option",{value:0},"Any time of year"),...MON.map((m,i)=>el("option",{value:i+1,selected:S.goM===i+1},m)))));
+ if(!S.go){box.replaceChildren(ctl,el("p",{class:"ask"},"Choose hatchery, wild or all fish to see the best times on this river."));return}
+ let L=runs().filter(r=>!r.lake).map(r=>best(r,S.go)).filter(Boolean);const mth=MON[S.goM-1];
+ if(S.goM)L=L.map(b=>({...b,sh:b.share(S.goM)})).filter(b=>b.sh>=.02).sort((a,b)=>b.sh*b.typ-a.sh*a.typ);else L.sort((a,b)=>a.from-b.from);
+ const kids=[ctl],low=n=>n.replace(/^./,c=>c.toLowerCase());
+ if(!L.length)kids.push(el("p",{class:"ask"},S.goM?`Few fish reach the traps in ${mth}. Try another month.`:"Too few fish on record here to suggest a time. Try another choice."));
+ else kids.push(el("p",{class:"lead"},S.goM?`Best bet in ${mth}: ${low(L[0].run.n)}`:L[0].from<=TODAY?`In its best stretch now: ${low(L[0].run.n)}`:`Next up: ${low(L[0].run.n)}, from ${dstr(L[0].from)}`));
+ kids.push(el("p",{class:"warn"},"This only knows when fish arrive. It doesn't know if the river is open or what you can keep. ",el("a",{href:RULES,target:"_blank",rel:"noopener"},"Check WDFW's current rules")," before you go."));
+ if(S.go!=="A"){const mis=runs().filter(r=>!r.lake&&!best(r,"H")&&!best(r,"W")&&best(r,"A")).map(r=>r.n);if(mis.length)kids.push(el("p",{class:"soft",style:"margin-bottom:8px"},`Choose All fish to add ${mis.join(", ")}. The traps don't log their origin.`))}
+ if(L.length)kids.push(el("p",{class:"soft"},"The dates are when half the run usually reaches the traps. Fish are in the lower river before that, so start earlier if you fish well below the traps."));
+ if(RIVER.ss)kids.push(el("p",{class:"warn"},"Summer steelhead here often spend the winter in the river before they reach a trap. Fishing can be good months before the dates shown."));
+ const pos=t=>{const d=new Date(t);return(t-utc(d.getUTCFullYear(),1,1))/DAY/365*100};
+ const span=(tag,a,b)=>{const p=pos(a),q=pos(b)+.27;return p<=q?[el(tag,{style:`left:${p}%;width:${q-p}%`})]:[el(tag,{style:`left:${p}%;width:${100-p}%`}),el(tag,{style:`left:0;width:${q}%`})]};
+ for(const b of L){const s=b.start(b.y);kids.push(el("div",{class:"go"},el("h3",{},b.run.n),el("p",{class:"d"},`${dstr(b.from)} to ${dstr(b.to,b.run.odd)}`),
+   el("div",{class:"yr",role:"img","aria-label":`Middle 80% of the run: ${dstr(s+b.lo*DAY)} to ${dstr(s+b.hi*DAY)}`},...span("em",s+b.lo*DAY,s+b.hi*DAY),...span("u",b.from,b.to),el("s",{style:`left:${pos(TODAY)}%`})),
+   el("div",{class:"mo","aria-hidden":"true"},...MON.map(m=>el("span",{},m[0]))),
+   el("p",{class:"soft"},`${S.goM?`About ${fmt(b.sh*b.typ)} of ${fmt(b.typ)} adults usually arrive in ${mth}. `:`About ${fmt(b.typ)} adults in a typical season. `}The halfway date has ranged from ${dstr(s+b.early*DAY)} to ${dstr(s+b.late*DAY)} over ${b.n} seasons.`),
+   el("button",{class:"plain",style:"margin-bottom:0",onclick:()=>pick(b.run.k)},"Compare seasons")))}
+ if(L.length)kids.push(el("div",{class:"legend"},el("span",{},el("i",{style:"border-color:var(--s1);border-top-width:10px;vertical-align:0"}),"Best stretch"),el("span",{},el("i",{style:"border-color:var(--typ-line);border-top-width:10px;vertical-align:0"}),"Most of the run"),el("span",{},el("i",{style:"border-color:var(--ink);width:3px;border-top-width:12px;vertical-align:-1px"}),"Today")));
+ box.replaceChildren(...kids)}
+function drawCmp(){
+ const have=runs().filter(r=>D.some(d=>d[1]===r.k&&d[4]>0));if(!have.length){$("out").replaceChildren(el("p",{class:"ask"},"No salmon or steelhead on record here."));return}
+ if(!have.some(r=>r.k===S.run))S.run=have[0].k;
+ const run=runs().find(r=>r.k===S.run),rows=D.filter(r=>r[1]===S.run),has=o=>rows.some(r=>r[2]===o&&r[4]+r[5]>0);
+ $("run").replaceChildren(...have.map(r=>el("option",{value:r.k,selected:r.k===S.run},r.n)));
+ const tr=[...new Set(rows.map(r=>r[3]))].sort();if(!tr.includes(S.trap))S.trap="";
+ $("trap").replaceChildren(el("option",{value:""},"All traps"),...tr.map(t=>el("option",{value:t,selected:t===S.trap},t)));
+ for(const[i,v,n]of[["from",S.from,"Start of run"],["to",S.to,"End of run"]])$(i).replaceChildren(el("option",{value:0},n),...MON.map((_,k)=>(k+run.m-1)%12).map(k=>el("option",{value:k+1,selected:v===k+1},MON[k])));
+ const opts=[["H","Hatchery"],["W","Wild"],["B","Both"],["U","Not logged"]].filter(([k])=>k==="B"?has("H")&&has("W"):has(k));
+ if(S.origin&&!opts.some(o=>o[0]===S.origin))S.origin=null;
+ $("origin").replaceChildren(...opts.map(([k,n])=>el("button",{"aria-pressed":S.origin===k,onclick:()=>{S.origin=k;draw()}},n)));
+ if(opts.length===1)S.origin=opts[0][0];
+ for(const b of $("origin").children)b.setAttribute("aria-pressed",b.textContent===(opts.find(o=>o[0]===S.origin)||[])[1]);
+ const out=$("out");
+ if(!S.origin){out.replaceChildren(el("p",{class:"ask"},`Choose ${opts.map(o=>({U:"origin not logged"}[o[0]]||o[1].toLowerCase())).join(", ").replace(/, ([^,]*)$/," or $1")} to see the ${run.n.replace(/^./,c=>c.toLowerCase())} seasons.`));return}
+ const M=model();
+ if(!M.years.length){out.replaceChildren(el("p",{class:"ask"},"No fish on record for this choice. Try another trap."));return}
+ S.slots=S.slots.map(y=>M.years.includes(y)?y:null);
+ if(!S.slots.some(Boolean))S.slots=M.years.slice(0,2);
+ const who={H:"hatchery ",W:"wild ",B:"",U:""}[S.origin],unit=S.jacks?"fish":"adults",half=M.live.length?median(M.live.map(s=>when(s,.5))):null,c=M.by[M.cur];
+ const kids=[];
+ if(half!==null)kids.push(el("p",{class:"lead"},`Half the run is usually in by ${dstr(M.start(M.cur)+half*DAY)}`));
+ if(run.odd&&M.cur%2===0)kids.push(el("p",{},`Pink salmon return mainly in odd years, so the next run is ${M.cur+1}.`));
+ const now=c?upTo(c,M.curDay):0,typ=M.live.length?median(M.past.map(s=>upTo(s,M.curDay))):0;
+ if(run.odd&&M.cur%2===0);else if(M.curDay>=0&&M.live.length)kids.push(el("p",{},`${M.lab(M.cur)}${M.done?"":" so far"}: ${fmt(now)} ${who}${unit}. A typical season has ${fmt(typ)} by ${dstr(LAST)}.`));
+ else if(half!==null)kids.push(el("p",{},`The ${M.lab(M.cur)} season hasn't started.`));
+ const unk=S.origin!=="U"&&rows.reduce((a,r)=>r[2]==="U"?a+val(r):a,0);
+ if(unk)kids.push(el("p",{class:"soft"},`${fmt(unk)} fish with no single origin logged, across all seasons, aren't in these numbers.`));
+ kids.push(chart(M,unit),strips(M,unit));out.replaceChildren(...kids)}
+
+function domain(M){ // chosen months, or the weeks that hold 99.6% of all fish
+ const w=Array(53).fill(0);for(const y of M.years)M.wk[y].days.forEach((v,i)=>w[Math.min(52,i/7|0)]+=Math.max(0,v));
+ const T=w.reduce((a,b)=>a+b,0);let a=0,lo=0,hi=52;for(let i=0;i<53;i++){a+=w[i];if(a<T*.002)lo=i+1;if(a>=T*.998){hi=i;break}}
+ lo=Math.max(0,lo-1);hi=Math.min(52,hi+1);if(S.from)lo=M.a/7|0;if(S.to)hi=Math.min(52,M.z/7|0);
+ if(hi-lo<4){hi=Math.min(52,lo+4);lo=Math.max(0,hi-4)}return[lo,hi]}
+const W=360,H=230,PL=44,PR=8;
+function chart(M,unit){
+ const[lo,hi]=domain(M),X=i=>PL+(i-lo)/(hi-lo)*(W-PL-PR),ref=M.start(2001);
+ const wk=M.pastW.map(s=>weekly(s,999)),typ=wk.length&&M.live.length?Array.from({length:53},(_,i)=>median(wk.map(w=>w[i]))):null;
+ const ser=S.slots.map((y,i)=>y&&{y,c:`var(--s${i+1})`,w:weekly(M.wk[y],y===M.cur?M.curDay:999)}).filter(Boolean);
+ let mx=1;for(const w of[typ,...ser.map(s=>s.w)])if(w)for(let i=lo;i<=hi;i++)mx=Math.max(mx,w[i]||0);
+ const p=10**Math.floor(Math.log10(mx/3||1)),st=Math.max(1,[1,2,5,10].map(k=>k*p).find(k=>mx/k<=4)||10*p),top=Math.ceil(mx/st)*st,Y=v=>H-24-Math.max(0,v)/top*(H-36);
+ const path=w=>{let d="",on=0;for(let i=lo;i<=hi;i++){if(w[i]==null){on=0;continue}d+=(on?"L":"M")+X(i).toFixed(1)+" "+Y(w[i]).toFixed(1);on=1}return d};
+ let gaps=0,g="";for(let v=0;v<=top;v+=st)g+=`<line x1="${PL}" x2="${W-PR}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${PL-6}" y="${Y(v)+4}" text-anchor="end">${v>=1e4?v/1e3+"k":fmt(v)}</text>`;
+ const step=(hi-lo)>34?2:1;let k=0,months="";for(let m=0;m<13;m++){const t=new Date(ref);t.setUTCMonth(t.getUTCMonth()+m);const x=(t-ref)/DAY/7;if(x<lo-.2||x>hi-1)continue;if(k++%step)continue;months+=`<text x="${X(Math.max(lo,x)).toFixed(1)}" y="${H-5}">${t.toLocaleDateString("en-US",{month:"short",timeZone:"UTC"})}</text>`}
+ g+=months;if(typ)g+=`<path d="${path(typ)}L${X(hi)} ${Y(0)}L${X(lo)} ${Y(0)}Z" fill="var(--typ)"/><path d="${path(typ)}" fill="none" stroke="var(--typ-line)" stroke-width="1.5"/>`;
+ for(const s of[...ser].reverse()){g+=`<path d="${path(s.w)}" fill="none" stroke="${s.c}" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if(S.mode==="week")for(let i=lo;i<=hi;i++)if(s.w[i]!=null&&missed(M,s.y,i)){gaps=1;g+=`<circle cx="${X(i)}" cy="${Y(s.w[i])}" r="3.5" fill="var(--card)" stroke="${s.c}" stroke-width="2"/>`}}
+ g+=`<g id="cur"></g>`;
+ const box=el("div",{class:"panel"}),tip=el("div",{id:"tip","aria-live":"polite"},"Touch the chart to read a week.");
+ const sg=seg([["week","Weekly"],["smooth","Smoothed"],["sum","Running total"]],S.mode,k=>S.mode=k,"What to show");
+ const lg=el("div",{class:"legend"},...ser.map(s=>el("span",{},el("i",{style:`border-color:${s.c}`}),M.lab(s.y)+(s.y===M.cur&&!M.done?" so far":""))),typ?el("span",{},el("i",{class:"b"}),"Typical season"):null,gaps?el("span",{},el("i",{style:"width:10px;height:10px;border:2px solid var(--soft);border-radius:50%;vertical-align:-1px"}),"A main trap had no counts"):null);
+ const h=document.createElement("div");h.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" tabindex="0" aria-label="${unit} trapped, ${{week:"by week",smooth:"by week, smoothed estimate",sum:"running total"}[S.mode]}. The table below has the same numbers.">${g}</svg>`;
+ const svg=h.firstChild,name=i=>`${dstr(ref+i*7*DAY)} to ${dstr(ref+Math.min(i*7+6,364)*DAY)}`;let at=null;
+ const show=i=>{at=i=Math.max(lo,Math.min(hi,i));let c=`<line x1="${X(i)}" x2="${X(i)}" y1="8" y2="${H-24}" stroke="var(--soft)"/>`;for(const s of ser)if(s.w[i]!=null)c+=`<circle cx="${X(i)}" cy="${Y(s.w[i])}" r="4.5" fill="${s.c}" stroke="var(--card)" stroke-width="2"/>`;svg.querySelector("#cur").innerHTML=c;
+  tip.replaceChildren(el("div",{class:"soft"},name(i)),...ser.map(s=>el("span",{},el("i",{style:`border-color:${s.c}`}),el("b",{},s.w[i]==null?"no data yet":fmt(s.w[i]))," "+M.lab(s.y))),typ?el("span",{},el("b",{},fmt(typ[i]))," typical"):"",...ser.filter(s=>s.w[i]!=null).map(s=>el("div",{class:"soft"},`${M.lab(s.y)} counted on: ${counted(M,s.y,i).filter(c=>c[2]>=.02).map(c=>`${c[0]} ${c[1]} day${c[1]===1?"":"s"}`).join(", ")}`)))};
+ const mv=e=>{const r=svg.getBoundingClientRect();show(Math.round(lo+((e.clientX-r.left)/r.width*W-PL)/(W-PL-PR)*(hi-lo)))};
+ svg.onpointerdown=mv;svg.onpointermove=mv;svg.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();show((at??lo-d)+d)}};
+ const tb=el("tbody");for(let i=lo;i<=hi;i++)tb.append(el("tr",{},el("td",{},dstr(ref+i*7*DAY)),...ser.map(s=>el("td",{},s.w[i]==null?"":fmt(s.w[i])+(S.mode==="week"&&missed(M,s.y,i)?"*":""))),typ?el("td",{},fmt(typ[i])):null));
+ if(S.mode==="smooth")lg.append(el("span",{class:"soft"},"Estimate: spreads each count over the days since the last one."));
+ box.append(sg,lg,svg,tip,el("details",{style:"margin-top:4px"},el("summary",{},"See the numbers as a table"),gaps?el("p",{class:"soft"},"* A main trap had no counts that week."):null,el("div",{class:"scroll"},el("table",{class:"wk"},el("thead",{},el("tr",{},el("th",{},"Week of"),...ser.map(s=>el("th",{},M.lab(s.y))),typ?el("th",{},"Typical"):null)),tb))));
+ return box}
+function strips(M,unit){
+ const[lo,hi]=domain(M),pct=d=>Math.max(0,Math.min(100,(d/7-lo)/(hi-lo)*100)),box=el("div",{},el("h2",{},"When each season's fish arrived"),el("p",{class:"soft",style:"margin-bottom:10px"},"Each bar covers the middle 80% of the run. The dark mark is the halfway date. Tap up to four seasons to draw them on the chart."));
+ for(const y of S.all?M.years:M.years.slice(0,8)){const s=M.by[y],i=S.slots.indexOf(y),on=i>=0,open=y===M.cur&&!M.done,a=when(s,.1),b=when(s,open?1:.9),h=when(s,.5),col=on?`var(--s${i+1})`:"";
+  box.append(el("button",{class:"row","aria-pressed":on,onclick:()=>{if(on){if(S.slots.filter(Boolean).length>1)S.slots[i]=null}else{let f=[0,1,2,3].find(k=>!S.slots[k]);if(f==null)f=3;S.slots[f]=y}const t=scrollY;draw();scrollTo(0,t)}},
+   el("span",{class:"t"},el("span",{},el("i",{style:on?`background:${col};border-color:${col}`:null}),el("b",{},M.lab(y))),el("span",{},`${fmt(M.cut?within(s,M.a,M.z):s.total)} ${unit}${M.cut?" in these months":open?" so far":`, half by ${dstr(M.start(y)+h*DAY)}`}`)),
+   el("span",{class:"bar",style:"display:block"},el("u",{style:`left:${pct(a)}%;width:${Math.max(.8,pct(b)-pct(a))}%;${on?`background:${col}`:""}`}),open?null:el("s",{style:`left:${pct(h)}%`}))))}
+ if(M.years.length>8)box.append(el("button",{class:"plain",onclick:()=>{S.all=!S.all;draw()}},S.all?"Show recent seasons":`Show all ${M.years.length} seasons`));
+ return box}
+
+for(const a of[PS,CO,LC,UC])$("river").append(el("optgroup",{label:a},...RIVERS.filter(r=>r.area===a).map(r=>el("option",{value:r.name,selected:r===RIVER},r.name))));
+$("river").onchange=e=>{RIVER=RIVERS.find(r=>r.name===e.target.value);try{localStorage.setItem("river",RIVER.name)}catch(x){}
+ D=[];Object.assign(S,{origin:null,go:null,trap:"",slots:[],from:0,to:0,all:false});load()};
+$("from").onchange=e=>{S.from=+e.target.value;fix("to");draw()};$("to").onchange=e=>{S.to=+e.target.value;fix("from");draw()};
+/* keep From before Through within the season */
+function fix(o){const m=runs().find(r=>r.k===S.run).m,p=x=>(x-m+12)%12;if(S.from&&S.to&&p(S.to)<p(S.from))S[o]=o==="to"?S.from:S.to}
+$("tGo").onclick=()=>{tab="go";draw()};$("tNow").onclick=()=>{tab="now";draw()};$("tCmp").onclick=()=>{tab="cmp";draw()};
+$("run").onchange=e=>{S.run=e.target.value;S.origin=null;S.slots=[];S.trap="";S.from=S.to=0;draw()};
+$("trap").onchange=e=>{S.trap=e.target.value;draw()};$("jacks").onchange=e=>{S.jacks=e.target.checked;draw()};
+$("retry").onclick=load;load();
+if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
