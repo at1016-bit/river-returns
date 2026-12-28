@@ -5,6 +5,7 @@ name: Trout alerts
 on:
   schedule:
     - cron: "23 14 * * *"   # every day at 14:23 UTC: 6:23 am in winter, 7:23 am in summer
+    - cron: "7 20 * * *"    # and at 20:07 UTC: 12:07 pm in winter, 1:07 pm in summer, in case the state's nightly update was late
   workflow_dispatch:         # adds the "Run workflow" button
 permissions:
   issues: write
@@ -72,12 +73,12 @@ jobs:
            if(!old){title="Trout alerts are on";const r=plants.filter(x=>x.d>=t0-30);
             body="You'll get an email when WDFW reports a trout plant in "+where+" counties.\n\n**Planted in the last 30 days**\n"+(r.length?r.map(plantLine).join("\n"):"None reported.")+"\n\nPlease keep this message. The alerts use it to remember what they have already told you.";
            }else if(fresh.length){title="Stocked: "+list([...new Set(fresh.map(x=>safe(x.o.n)))]);body="**Newly reported plants**\n"+fresh.map(plantLine).join("\n")
-           }else if(t0-N.last>=QUIET){title="Trout alerts are still working";body="No new plants have been reported in "+where+" counties in the last "+(t0-N.last)+" days, but the daily check is running.\n\nIf GitHub emails you that this schedule will be turned off because the repository is quiet, open Actions, then Trout alerts, and choose Enable workflow."}
+           }else if(t0-N.last>=QUIET){title="Trout alerts are still working";body="No new plants have been reported in "+where+" counties in the last "+(t0-N.last)+" days, but the daily checks are running.\n\nIf GitHub emails you that this schedule will be turned off because the repository is quiet, open Actions, then Trout alerts, and choose Enable workflow."}
            let made=null;if(title){made=await github("POST","/issues",{title,body:body+foot});N.last=t0}
            for(const x of plants)N.seen[x.id]=1;for(const id in N.seen)if(+id.split("|")[0]<t0-75)delete N.seen[id];
            /* the first message once promised window alerts too */
            if(old)old.text=old.text.replace(", and when a very likely window is about to open","");
            const home=old||{number:made.number,text:body+foot};await github("PATCH","/issues/"+home.number,{body:home.text+"\n\n<!-- "+MARK+" "+JSON.stringify(N)+" -->"});
-           console.log(title?"Sent: "+title+"\n\n"+body:"Nothing new today.")}
+           console.log(title?"Sent: "+title+"\n\n"+body:"Nothing new.")}
           main().catch(e=>{console.error("::error::"+e.message);process.exitCode=1});
           END
