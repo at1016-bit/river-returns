@@ -1,0 +1,45 @@
+# River Returns: saves WDFW's tributary weir table twice a month so the app can show it.
+# If WDFW's page can't be read, the last copy is kept and the app says so.
+# It can only read this repository's messages and post or update them. It can't change your app's files.
+name: Weir status
+on:
+  schedule:
+    - cron: "41 15 1,15 * *"   # the 1st and 15th at 15:41 UTC: 7:41 am in winter, 8:41 am in summer
+  workflow_dispatch:            # adds the "Run workflow" button
+permissions:
+  issues: write
+concurrency:
+  group: weir-status
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Read WDFW's weir table
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node - <<'END'
+          const REPO=process.env.GITHUB_REPOSITORY,TOKEN=process.env.GH_TOKEN,PAGE="https://wdfw.wa.gov/fishing/reports/creel/southwest",MARK="river-returns-weirs";
+          async function github(method,path,body){const r=await fetch("https://api.github.com/repos/"+REPO+path,{method,headers:{authorization:"Bearer "+TOKEN,accept:"application/vnd.github+json","x-github-api-version":"2022-11-28","user-agent":"river-returns"},body:body&&JSON.stringify(body)});
+           if(r.status===410)throw Error("Issues are turned off in this repository. Turn them on in Settings, General, Features.");
+           if(!r.ok)throw Error("GitHub answered "+r.status+" to "+method+" "+path);return r.json()}
+          const text=h=>h.replace(/<[^>]*>/g," ").replace(/&nbsp;|&#160;/g," ").replace(/&amp;/g,"&").replace(/&#0?39;|&rsquo;|&#8217;/g,"'").replace(/&[a-z#0-9]+;/gi," ").replace(/[<>]/g," ").replace(/\s+/g," ").trim().slice(0,90);
+          /* reads WDFW's table by its column names, so a moved column is fine and a missing one is an error */
+          function readTable(html){for(const m of html.matchAll(/<table[\s\S]*?<\/table>/gi)){const R=[...m[0].matchAll(/<tr[\s\S]*?<\/tr>/gi)].map(r=>[...r[0].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/gi)].map(c=>text(c[1])));
+            const H=(R[0]||[]).map(x=>x.toLowerCase()),at=k=>H.findIndex(x=>x.includes(k)),c=[at("tributary"),at("location"),at("status"),at("removal")];if(c[0]<0||c[1]<0||c[2]<0)continue;
+            const rows=R.slice(1).map(r=>c.map(i=>i<0?"":r[i]||"")).filter(r=>r[0]&&r[2]);if(rows.length<3)throw Error("WDFW's weir table has changed");
+            const u=/last updated\s*:?\s*([A-Z][a-z]+)\.?\s+(\d{1,2}),?\s+(\d{4})/i.exec(text(html.slice(m.index+m[0].length,m.index+m[0].length+400))),t=u?Date.parse(u[1].slice(0,3)+" "+u[2]+", "+u[3]+" UTC"):NaN;
+            return{rows,upd:isNaN(t)?"":new Date(t).toISOString().slice(0,10)}}
+           throw Error("The weir table wasn't on WDFW's page")}
+          async function main(){const now=new Date().toISOString(),all=await github("GET","/issues?creator="+encodeURIComponent("github-actions[bot]")+"&state=all&sort=created&direction=asc&per_page=100");let old=null,d={rows:[],upd:"",ok:""};
+           for(const x of all){if(x.user?.login!=="github-actions[bot]")continue;const m=new RegExp("<!-- "+MARK+" (\\{.*\\}) -->").exec(x.body||"");if(m){old=x;d=JSON.parse(m[1]);break}}
+           d.tried=now;d.err="";
+           try{let r;for(let i=0;i<2;i++){r=await fetch(PAGE,{headers:{"user-agent":"river-returns (github.com/"+REPO+")"},signal:AbortSignal.timeout(60000)}).catch(e=>({ok:false,status:"no answer"}));if(r.ok||(r.status<500&&r.status!=="no answer"))break;if(!i)await new Promise(f=>setTimeout(f,30000))}
+            if(!r.ok)throw Error("WDFW's page didn't open ("+r.status+")");Object.assign(d,readTable(await r.text()),{ok:now})}
+           catch(e){d.err=e.message.slice(0,120);console.log("::warning::"+d.err+". The app will keep showing the last saved copy with a note.")}
+           const body="The River Returns app reads this message to show weir status, so please keep it. It is updated on the 1st and 15th.\n\n"+(d.rows.length?"| River | Weir | Status | Removal |\n|---|---|---|---|\n"+d.rows.map(r=>"| "+r.map(c=>c.replace(/[|@#`*_\[\]]/g," ")).join(" | ")+" |").join("\n"):"Nothing saved yet.")+"\n\n"+(d.upd?"WDFW last updated its table on "+d.upd+". ":"")+(d.err?"The latest check failed: "+d.err+".":"")+"\n\n<!-- "+MARK+" "+JSON.stringify(d).replace(/>/g,"\\u003e")+" -->";
+           if(old)await github("PATCH","/issues/"+old.number,{body});else await github("POST","/issues",{title:"Weir status for the app",body});
+           if(!d.err)console.log("Saved "+d.rows.length+" weirs. WDFW's date: "+(d.upd||"not given"))}
+          main().catch(e=>{console.error("::error::"+e.message);process.exitCode=1});
+          END
