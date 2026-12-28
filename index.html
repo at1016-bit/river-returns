@@ -695,9 +695,11 @@ button:focus-visible,select:focus-visible,svg:focus-visible,summary:focus-visibl
 .warn{border-left:4px solid var(--s2);padding:2px 0 2px 12px;margin:16px 0}a{color:inherit;text-underline-offset:3px}
 .big{font:800 46px/1 "Avenir Next Condensed","Avenir Next","Arial Narrow",sans-serif;margin:20px 0 4px}.big small{font-size:22px;font-weight:600}
 .ch{font-size:17px;margin:18px 0 2px}.read{min-height:27px;font-size:15px}.read b{font-size:22px;margin-right:4px}.step{display:grid;grid-template-columns:52px 1fr 52px;gap:10px;align-items:center}.step .plain{padding:0;font-size:26px;line-height:1}.step input{width:100%;accent-color:var(--deep);height:44px}input[type=date]{display:block;width:100%;min-height:48px;margin-top:3px;border:1px solid var(--line);border-radius:6px;background:var(--page);color:var(--ink);font:inherit;font-size:16px;padding:0 8px;-webkit-appearance:none;appearance:none}
-.tabs{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:0 8px;margin:18px 0 16px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;justify-content:space-between;gap:0 6px;margin:18px 0 16px;border-bottom:1px solid var(--line)}
 .tabs button{background:none;border:0;border-bottom:4px solid transparent;padding:10px 0;min-height:44px;font-weight:600;color:var(--soft)}
-.tabs button{white-space:nowrap;font-size:clamp(14px,4.2vw,17px)}
+.tabs button{white-space:nowrap;font-size:clamp(13px,3.75vw,17px);letter-spacing:-.01em}@media(max-width:359px){.tabs{gap:0 4px}.tabs button{font-size:11.5px}}
+.mo2{margin:0;border:0;padding:0}.mo2 summary{padding:8px 0}.mo2 .two+.two{margin-top:12px}
+.vw{display:grid;grid-template-columns:auto auto auto;gap:4px;background:var(--typ);border-radius:9px;padding:4px;margin:0 0 16px}.vw button{border:0;background:none;border-radius:6px;min-height:44px;padding:0 4px;font-weight:600;color:var(--ink);white-space:nowrap;font-size:16px}.vw button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--deep)}
 select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:0 10px}
 label.f{display:block;font-size:15px;color:var(--soft)}label.f select{color:var(--ink);font-size:17px;margin-top:3px}
@@ -751,20 +753,22 @@ details p{margin:0 0 10px}
 <body>
 <main>
 <header><h1 id="title" class="vh"></h1><label class="rv"><span class="vh">River</span><select id="river"></select></label><div class="top"><p id="status" class="soft" role="status">Loading records from the state…</p><button class="lk" id="keep" aria-pressed="false">Save this river</button></div><button id="retry" class="plain" hidden>Try again</button></header>
-<div class="tabs" role="tablist"><button role="tab" id="tHome">Today</button><button role="tab" id="tNow">Escapement</button><button role="tab" id="tFlow">Flow</button><button role="tab" id="tWx">Weather</button><button role="tab" id="tGo">Timing</button><button role="tab" id="tCmp">Compare</button><button role="tab" id="tTrout">Trout</button></div>
+<div class="tabs" role="tablist"><button role="tab" id="tHome">Today</button><button role="tab" id="tNow">Escapement</button><button role="tab" id="tFlow">Flow</button><button role="tab" id="tWx">Weather</button><button role="tab" id="tSea">Seasons</button><button role="tab" id="tTrout">Trout</button></div>
 <section id="home" hidden></section><section id="trout" hidden></section>
 <div id="app" hidden>
 <section id="now"></section>
 <section id="gauge" hidden></section>
 <section id="flow" hidden></section>
 <section id="wx" hidden></section>
+<div id="views" hidden></div>
 <section id="go" hidden></section>
 <section id="cmp" hidden>
  <div class="ctl">
-  <label class="f">Run<select id="run"></select></label>
   <div class="seg" id="origin" role="group" aria-label="Hatchery or wild"></div>
+  <label class="f">Run<select id="run"></select></label><span class="soft" id="lagnote" hidden></span>
+  <details class="mo2"><summary id="moreopt">More options</summary>
   <div class="two"><label class="f">Trap<select id="trap"></select></label><label class="chk"><input type="checkbox" id="jacks">Count jacks</label></div>
-  <div class="two"><label class="f">From<select id="from"></select></label><label class="f">Through<select id="to"></select></label></div>
+  <div class="two"><label class="f">From<select id="from"></select></label><label class="f">Through<select id="to"></select></label></div></details>
   <div><span class="soft">Seasons to start with</span><div class="seg" id="yrs" role="group" aria-label="Seasons to start with" style="margin:3px 0 5px"></div><span class="soft" id="basis"></span></div>
  </div>
  <div id="out"></div>
@@ -983,7 +987,13 @@ function best(run,o){
 /* ---------- Screens ---------- */
 function el(t,a={},...k){const e=document.createElement(t);for(const[x,v]of Object.entries(a))x==="class"?e.className=v:x.startsWith("on")?e[x]=v:x.startsWith("aria-")?e.setAttribute(x,String(v)):v===true?e.setAttribute(x,""):v!=null&&v!==false&&e.setAttribute(x,v);e.append(...k.filter(x=>x!=null&&x!==false&&x!==0));return e}
 let tab=location.hash==="#river"?"now":"home",lastTab="now";
-function draw(){const home=tab==="home",tr=tab==="trout";$("tHome").setAttribute("aria-selected",home);$("home").hidden=!home;$("tTrout").setAttribute("aria-selected",tr);$("trout").hidden=!tr;document.body.classList.toggle("athome",home||tr);if(!home&&!tr)lastTab=tab;keepLabel();for(const[b,s]of[["tNow","now"],["tFlow","flow"],["tWx","wx"],["tGo","go"],["tCmp","cmp"]]){$(b).setAttribute("aria-selected",tab===s);$(s).hidden=tab!==s}liveGauge();if(home)drawHome();else if(tr)drawTrout();else if(!$("app").hidden)({now:drawNow,flow:drawFlow,wx:drawWx,go:drawGo,cmp:drawCmp})[tab]()}
+function draw(){const home=tab==="home",tr=tab==="trout";$("tHome").setAttribute("aria-selected",home);$("home").hidden=!home;$("tTrout").setAttribute("aria-selected",tr);$("trout").hidden=!tr;document.body.classList.toggle("athome",home||tr);if(!home&&!tr)lastTab=tab;keepLabel();for(const[b,s]of[["tNow","now"],["tFlow","flow"],["tWx","wx"]]){$(b).setAttribute("aria-selected",tab===s);$(s).hidden=tab!==s}views();liveGauge();if(home)drawHome();else if(tr)drawTrout();else if(!$("app").hidden)({now:drawNow,flow:drawFlow,wx:drawWx,go:drawGo,cmp:drawCmp})[tab]()}
+/* Seasons holds three views: best times and the calendar (drawGo), and one run compared across years (drawCmp) */
+let seaTab="go";
+function views(){const on=tab==="go"||tab==="cmp";if(on)seaTab=tab;$("tSea").setAttribute("aria-selected",on);$("views").hidden=!on;$("go").hidden=tab!=="go";$("cmp").hidden=tab!=="cmp";if(!on)return;
+ const v=tab==="cmp"?"cmp":S.gv;$("views").replaceChildren(el("div",{class:"vw",role:"group","aria-label":"View"},...[["list","Best times"],["cal","Calendar"],["cmp","Compare years"]].map(([k,n])=>el("button",{"aria-pressed":v===k,onclick:()=>{if(k==="cmp")tab="cmp";else{tab="go";S.gv=k}draw()}},n))))}
+/* hatchery, wild or all is chosen once and follows the reader between the three views */
+const carry=()=>{if(S.go)S.origin=S.go==="A"?"B":S.go};
 const pick=k=>{S.run=k;S.origin=null;S.slots=null;S.hi=0;S.trap="";S.from=S.to=0;S.sd=null;S.sy={};tab="cmp";draw();scrollTo(0,0)};
 /* ---------- Weirs ---------- */
 /* a GitHub check saves WDFW's weir table in this repository twice a month; the app reads that saved copy, never WDFW's page.
@@ -1538,10 +1548,9 @@ function drawNow(){
 function seg(opts,v,set,label){return el("div",{class:"seg",role:"group","aria-label":label},...opts.map(([k,n])=>el("button",{"aria-pressed":v===k,onclick:()=>{set(k);draw()}},n)))}
 const RULES="https://wdfw.wa.gov/fishing/regulations/emergency-rules";
 function drawGo(){
- const lag=lagOf(),box=$("go"),ctl=el("div",{class:"ctl"},seg([["H","Hatchery"],["W","Wild"],["A","All fish"]],S.go,k=>S.go=k,"Hatchery or wild"),
+ const lag=lagOf(),box=$("go"),ctl=el("div",{class:"ctl"},seg([["H","Hatchery"],["W","Wild"],["A","All fish"]],S.go,k=>{S.go=k;S.origin=null},"Hatchery or wild"),
   el("label",{class:"f"},"When are you going?",el("select",{onchange:e=>{S.goM=+e.target.value;S.cd=S.goM?Math.round((utc(2001,S.goM,15)-utc(2001,1,1))/DAY):null;draw()}},el("option",{value:0},"Any time of year"),...MON.map((m,i)=>el("option",{value:i+1,selected:S.goM===i+1},m)))),
-   el("label",{class:"f"},"How long do fish take from your spot to the trap?",el("select",{id:"lag",onchange:e=>{LAGS[RIVER.name]=+e.target.value;try{localStorage.setItem("lag:"+RIVER.name,e.target.value)}catch(x){}draw()}},...[[0,"Show trap dates"],[3,"About 3 days"],[7,"About 1 week"],[14,"About 2 weeks"],[21,"About 3 weeks"],[28,"About 4 weeks"],[42,"About 6 weeks"]].map(([v,t])=>el("option",{value:v,selected:lag===v},t)))),
-   seg([["list","List"],["cal","Calendar"]],S.gv,k=>S.gv=k,"List or calendar"));
+   el("label",{class:"f"},"How long do fish take from your spot to the trap?",el("select",{id:"lag",onchange:e=>{LAGS[RIVER.name]=+e.target.value;try{localStorage.setItem("lag:"+RIVER.name,e.target.value)}catch(x){}draw()}},...[[0,"Show trap dates"],[3,"About 3 days"],[7,"About 1 week"],[14,"About 2 weeks"],[21,"About 3 weeks"],[28,"About 4 weeks"],[42,"About 6 weeks"]].map(([v,t])=>el("option",{value:v,selected:lag===v},t)))));
  if(!S.go){box.replaceChildren(ctl,el("p",{class:"ask"},"Choose hatchery, wild or all fish to see the best times on this river."));return}
  let L=runs().filter(r=>!r.lake).map(r=>best(r,S.go)).filter(Boolean);const mth=MON[S.goM-1];
  if(S.goM)L=L.map(b=>({...b,sh:b.share(S.goM)})).filter(b=>b.sh>=.02).sort((a,b)=>b.sh*b.typ-a.sh*a.typ);else L.sort((a,b)=>a.from-b.from);
@@ -1550,7 +1559,7 @@ function drawGo(){
  else kids.push(el("p",{class:"lead"},S.goM?`Best bet in ${mth}: ${low(L[0].run.n)}`:L[0].from<=TODAY?`In its best stretch now: ${low(L[0].run.n)}`:`Next up: ${low(L[0].run.n)}, from ${dstr(L[0].from)}`));
  kids.push(el("p",{class:"warn"},"This only knows when fish arrive. It doesn't know if the river is open or what you can keep. ",el("a",{href:RULES,target:"_blank",rel:"noopener"},"Check WDFW's current rules")," before you go."));
  if(S.go!=="A"){const mis=runs().filter(r=>!r.lake&&!best(r,"H")&&!best(r,"W")&&best(r,"A")).map(r=>r.n);if(mis.length)kids.push(el("p",{class:"soft",style:"margin-bottom:8px"},`Choose All fish to add ${mis.join(", ")}. The traps don't log their origin.`))}
- if(L.length)kids.push(el("p",{class:"soft"},lag?`The dates are ${lag} days earlier than the traps\u2019 dates, to match your spot. That\u2019s an estimate: fish speed up and slow down with flow, and some hold for weeks. Compare still shows trap dates.`:"The dates are when half the run usually reaches the traps. Fish are in the lower river before that. If you fish well below the traps, choose a travel time above."));
+ if(L.length)kids.push(el("p",{class:"soft"},lag?`The dates are ${lag} days earlier than the traps\u2019 dates, to match your spot. That\u2019s an estimate: fish speed up and slow down with flow, and some hold for weeks. Compare years still shows trap dates.`:"The dates are when half the run usually reaches the traps. Fish are in the lower river before that. If you fish well below the traps, choose a travel time above."));
  if(RIVER.ss)kids.push(el("p",{class:"warn"},"Summer steelhead here often spend the winter in the river before they reach a trap. Fishing can be good months before the dates shown."));
  const pos=t=>{const d=new Date(t);return(t-utc(d.getUTCFullYear(),1,1))/DAY/365*100};
  const span=(tag,a,b)=>{const p=pos(a),q=pos(b)+.27;return p<=q?[el(tag,{style:`left:${p}%;width:${q-p}%`})]:[el(tag,{style:`left:${p}%;width:${100-p}%`}),el(tag,{style:`left:0;width:${q}%`})]};
@@ -1577,7 +1586,7 @@ function drawGo(){
    el("div",{class:"yr",role:"img","aria-label":`Middle 90% of the run: ${dstr(s+b.lo*DAY)} to ${dstr(s+b.hi*DAY)}`},...span("em",s+b.lo*DAY,s+b.hi*DAY),...span("u",b.from,b.to),el("s",{style:`left:${pos(TODAY)}%`})),
    el("div",{class:"mo","aria-hidden":"true"},...MON.map(m=>el("span",{},m[0]))),
    el("p",{class:"soft"},`${S.goM?`About ${fmt(b.sh*b.typ)} of ${fmt(b.typ)} adults usually arrive in ${mth}. `:`About ${fmt(b.typ)} adults in a typical season. `}The halfway date has ranged from ${dstr(s+b.early*DAY)} to ${dstr(s+b.late*DAY)} over ${b.n} seasons.`),
-   el("button",{class:"plain",style:"margin-bottom:0",onclick:()=>pick(b.run.k)},"Compare seasons")))}
+   el("button",{class:"plain",style:"margin-bottom:0",onclick:()=>pick(b.run.k)},"Compare years")))}
  if(L.length)kids.push(el("div",{class:"legend"},el("span",{},el("i",{style:"border-color:var(--s1);border-top-width:10px;vertical-align:0"}),"Best stretch"),el("span",{},el("i",{style:"border-color:var(--typ-line);border-top-width:10px;vertical-align:0"}),"Main run"),el("span",{},el("i",{style:`border-color:var(${S.gv==="cal"?"--sc":"--ink"});width:3px;border-top-width:12px;vertical-align:-1px`}),"Today"),S.gv==="cal"?el("span",{},el("i",{style:"border-color:var(--ink);width:3px;border-top-width:12px;vertical-align:-1px"}),"Your date"):null));
  box.replaceChildren(...kids)}
 function drawCmp(){
@@ -1589,8 +1598,10 @@ function drawCmp(){
  $("trap").replaceChildren(el("option",{value:""},"All traps"),...tr.map(t=>el("option",{value:t,selected:t===S.trap},t)));
  for(const[i,v,n]of[["from",S.from,"Start of run"],["to",S.to,"End of run"]])$(i).replaceChildren(el("option",{value:0},n),...MON.map((_,k)=>(k+run.m-1)%12).map(k=>el("option",{value:k+1,selected:v===k+1},MON[k])));
  const opts=[["H","Hatchery"],["W","Wild"],["B","Both"],["U","Not logged"]].filter(([k])=>k==="B"?has("H")&&has("W"):has(k));
- if(S.origin&&!opts.some(o=>o[0]===S.origin))S.origin=null;
- $("origin").replaceChildren(...opts.map(([k,n])=>el("button",{"aria-pressed":S.origin===k,onclick:()=>{S.origin=k;draw()}},n)));
+ if(!S.origin)carry();if(S.origin==="B"&&opts.length===1)S.origin=opts[0][0];if(S.origin&&!opts.some(o=>o[0]===S.origin))S.origin=null;
+ $("origin").replaceChildren(...opts.map(([k,n])=>el("button",{"aria-pressed":S.origin===k,onclick:()=>{S.origin=k;S.go=k==="B"||k==="U"?"A":k;draw()}},n)));
+ {const on=[S.trap&&S.trap.replace(/\b\w+/g,w=>w[0]+w.slice(1).toLowerCase()),S.jacks&&"jacks counted",S.from&&"from "+MON[S.from-1],S.to&&"through "+MON[S.to-1]].filter(Boolean);$("moreopt").textContent="More options"+(on.length?": "+on.join(", "):"")}
+ const lg0=lagOf();$("lagnote").hidden=!lg0;$("lagnote").textContent=`These are trap dates. Your ${lg0}-day travel time only shifts Best times and Calendar.`;
  if(opts.length===1)S.origin=opts[0][0];
  for(const b of $("origin").children)b.setAttribute("aria-pressed",b.textContent===(opts.find(o=>o[0]===S.origin)||[])[1]);
  $("yrs").replaceChildren(...[[1,"This season"],[5,"Last 5"],[10,"Last 10"]].map(([k,n])=>el("button",{"aria-pressed":S.yrs===k,onclick:()=>{S.yrs=k;S.slots=null;S.hi=0;try{localStorage.setItem("yrs",k)}catch(e){}draw()}},n)));
@@ -1722,7 +1733,7 @@ $("river").onchange=e=>{if(tab==="home"||tab==="trout")tab=lastTab;S.td=null;S.t
 $("from").onchange=e=>{S.from=+e.target.value;fix("to");draw()};$("to").onchange=e=>{S.to=+e.target.value;fix("from");draw()};
 /* keep From before Through within the season */
 function fix(o){const m=runs().find(r=>r.k===S.run).m,p=x=>(x-m+12)%12;if(S.from&&S.to&&p(S.to)<p(S.from))S[o]=o==="to"?S.from:S.to}
-$("tFlow").onclick=()=>{tab="flow";draw()};$("tWx").onclick=()=>{tab="wx";draw()};$("tGo").onclick=()=>{tab="go";draw()};$("tNow").onclick=()=>{tab="now";draw()};$("tCmp").onclick=()=>{tab="cmp";draw()};
+$("tFlow").onclick=()=>{tab="flow";draw()};$("tWx").onclick=()=>{tab="wx";draw()};$("tSea").onclick=()=>{tab=seaTab;draw()};$("tNow").onclick=()=>{tab="now";draw()};
 $("run").onchange=e=>{S.run=e.target.value;S.origin=null;S.slots=null;S.hi=0;S.trap="";S.from=S.to=0;S.sd=null;S.sy={};draw()};
 $("trap").onchange=e=>{S.trap=e.target.value;draw()};$("jacks").onchange=e=>{S.jacks=e.target.checked;draw()};
 $("retry").onclick=load;$("tTrout").onclick=()=>{tab="trout";draw()};$("tHome").onclick=()=>{tab="home";draw();if(SV.bad.length)saveSpots(false)};
@@ -1733,7 +1744,7 @@ draw();Promise.all(SPOT.map(hydrate)).then(drawHomeIf);load().then(()=>saveSpots
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;TODAY=today();drawHomeIf();(loaded&&Date.now()-loaded>36e5?load():Promise.resolve()).then(()=>saveSpots(false))});
 if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 /* version shown at the bottom; must match the number in sw.js */
-const VER=34,vb=el("button",{class:"plain",hidden:true,onclick:()=>location.reload()},"A new version is ready. Tap to update.");
+const VER=35,vb=el("button",{class:"plain",hidden:true,onclick:()=>location.reload()},"A new version is ready. Tap to update.");
 document.body.append(el("footer",{class:"soft",style:"padding:16px 16px 32px;text-align:center"},vb,el("div",{},"Version "+VER)));
 const fresh=()=>{if(/^http/.test(location.protocol))fetch("sw.js",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=/river-returns-(\d+)"/.exec(t);vb.hidden=!(m&&+m[1]>VER)}).catch(()=>{})};
 fresh();document.addEventListener("visibilitychange",()=>{if(!document.hidden)fresh()});
