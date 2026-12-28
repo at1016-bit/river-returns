@@ -1051,7 +1051,7 @@ function drawHome(){keepLabel();const box=$("home"),kids=[el("p",{class:"lead",s
  box.replaceChildren(...kids)}
 /* ---------- Trout plants (WDFW Fish Plants, plus adult steelhead moved into lakes) ---------- */
 const REGION={"Eastern (Region 1)":["Asotin","Columbia","Ferry","Garfield","Lincoln","Pend Oreille","Spokane","Stevens","Walla Walla","Whitman"],"North Central (Region 2)":["Adams","Chelan","Douglas","Grant","Okanogan"],"South Central (Region 3)":["Benton","Franklin","Kittitas","Yakima"],"North Puget Sound (Region 4)":["Island","King","San Juan","Skagit","Snohomish","Whatcom"],"Southwest (Region 5)":["Clark","Cowlitz","Klickitat","Lewis","Skamania","Wahkiakum"],"Coastal and South Sound (Region 6)":["Clallam","Grays Harbor","Jefferson","Kitsap","Mason","Pacific","Pierce","Thurston"]};
-const COUNTY=Object.values(REGION).flat(),TR={area:"",win:30,q:"",open:null,all:false,full:false};try{TR.area=localStorage.getItem("troutArea")||""}catch(e){}
+const COUNTY=Object.values(REGION).flat(),TR={area:"",win:30,ahead:30,view:"recent",maybe:false,q:"",open:null,all:false,full:false};try{TR.area=localStorage.getItem("troutArea")||""}catch(e){}
 const WORD={LK:"Lake",LKS:"Lakes",PD:"Pond",PDS:"Ponds",RES:"Reservoir",CR:"Creek",C:"Creek",R:"River",PRK:"Park",PK:"Park",CO:"County",LTL:"Little",LITTL:"Little",ISL:"Island",JV:"Juvenile",ADLT:"Adult",HRBR:"Harbor",EVNT:"Event",UPR:"Upper",COL:"Columbia",ST:"St.",N:"North",E:"East",W:"West",NP:"net pens"};
 const codeCounty=k=>COUNTY.find(c=>c.toUpperCase().startsWith(k.split("/")[0].trim())),CFIX={"BLACK LK (24)":"Pacific","MAYFIELD LK (26)":"Lewis","COWLITZ R @ MAYFIELD":"Lewis"};
 /* "KRESS LK (COWL)" becomes ["Kress Lake", "Cowlitz", ""]; the last part tells apart lakes that share a name */
@@ -1073,18 +1073,44 @@ async function loadTrout(force){if(TR.busy||(!force&&((TR.at&&Date.now()-TR.at<6
  if(!TR.L)try{const k=await store("readonly",s=>s.get("trout1"));if(k){troutUse(k);show()}}catch(e){}
  if(force||!TR.at||Date.now()-TR.at>=6*36e5)try{const rec={at:Date.now(),rows:await troutRows()};store("readwrite",s=>s.put({at:rec.at,rows:rec.rows},"trout1")).catch(()=>{});troutUse(rec);try{localStorage.setItem("trout","1")}catch(e){}}catch(e){TR.err=e instanceof TypeError?"The state's site didn't respond":e.message}
  TR.busy=0;show()}
+/* When a lake is likely to be stocked next. For each coming date, count how many of the last 5 years had a plant within 10 days of it,
+   then keep the best dates, at least three weeks apart. Tested on WDFW's records for 2016 to 2025; see README. */
+const NEAR=10;
+function expect(P,t0,days=365){const lo=t0-4*NEAR,hi=t0+days+2*NEAR,T=P.filter(r=>r[5]>0&&r[0]<=t0),far=(a,b)=>Math.abs(a-b);
+ /* plants from 1 to 5 years ago, moved forward to the coming year: [expected day, record] */
+ const Z=[1,2,3,4,5].map(i=>{const s=Math.round(365.25*i);return T.map(r=>[r[0]+s,r]).filter(x=>x[0]>=lo-NEAR&&x[0]<=hi+NEAR)});
+ if([1,2,3,4,5].filter(i=>T.some(r=>r[0]<=t0-365.25*(i-1)&&r[0]>t0-365.25*i)).length<3)return[];
+ const C=[];for(let c=lo;c<=hi;c++){let k=0,s=0;for(const z of Z){let b=99;for(const x of z){const d=far(x[0],c);if(d<b)b=d}if(b<=NEAR){k++;s+=b}}if(k>=3)C.push([c,k,s/k])}
+ C.sort((a,b)=>b[1]-a[1]||a[2]-b[2]||a[0]-b[0]);const pick=[];for(const x of C)if(!pick.some(o=>far(o[0],x[0])<=2*NEAR))pick.push(x);
+ return pick.filter(x=>x[0]+NEAR>=t0&&x[0]<=t0+days).sort((a,b)=>a[0]-b[0]).map(([c,k])=>{const H=Z.map(z=>z.filter(q=>far(q[0],c)<=NEAR)).filter(h=>h.length),now=T.filter(r=>far(r[0],c)<=NEAR).map(r=>r[0]);
+  return{c,k,a:c-NEAR,b:c+NEAR,n:median(H.map(h=>h.reduce((s,q)=>s+q[1][4],0))),p:median(H.flat().map(q=>q[1][5])),was:H.map(h=>h.reduce((m,q)=>far(q[0],c)<far(m[0],c)?q:m)[1][0]).sort((a,b)=>b-a),done:now.length?Math.max(...now):null}})}
+const ahead=o=>{if(o.exDay!==TODAY){o.ex=expect(o.p,TODAY/DAY).filter(w=>w.b>=TODAY/DAY);o.exDay=TODAY}return o.ex};
+const LEVEL={5:"Very likely",4:"Likely",3:"Possible"},late=w=>!w.done&&TODAY/DAY>w.c,due=w=>w.a<=TODAY/DAY?`Now to ${dstr(w.b*DAY)}`:`${dstr(w.a*DAY)} to ${dstr(w.b*DAY)}`,round2=n=>two(n);
 /* average size from fish per pound */
 const each=p=>{const w=1/p;return w>=.95?`about ${w>=1.95||Math.abs(w-Math.round(w))<.05?Math.round(w):w.toFixed(1)} lb each`:`about ${Math.round(w*16)} oz each`};
 const kind=r=>{const s=r[3].replace("Eastern Brook Trout","Brook trout").replace(/ Trout$/," trout").replace(/^NA /,"");return s.replace(/^./,x=>x.toLowerCase())};
 const planted=r=>`${fmt(r[4])} ${kind(r)}${r[5]?`, ${each(r[5])}`:""}`,mill=x=>x.replace(/ (FCF)$/," collection site").split(" ").map(w=>WORD[w]||w[0]+w.slice(1).toLowerCase()).join(" ");
 function lakeMore(o){const Y=new Date(TODAY).getUTCFullYear(),yrs=[1,2,3,4,5].map(i=>Y-i),m=Array(12).fill(0),hit=Array.from({length:12},()=>new Set);for(const r of o.p){const d=new Date(r[0]*DAY),y=d.getUTCFullYear();if(yrs.includes(y)){m[d.getUTCMonth()]+=r[4]/5;hit[d.getUTCMonth()].add(y)}}
- const top=Math.max(...m),kids=[],now=new Date(TODAY).getUTCMonth(),often=[...Array(12)].map((_,i)=>(now+i)%12).find(i=>hit[i].size>=3&&!(i===now&&o.last>=Date.UTC(Y,now,1)/DAY));
- if(often!=null)kids.push(el("p",{},`Often stocked in ${MON[often]}: ${hit[often].size} of the last 5 years.`));
+ const top=Math.max(...m),kids=[],now=new Date(TODAY).getUTCMonth();const X=ahead(o);
+ kids.push(el("p",{},el("b",{},"Expected in the next year")));
+ if(X.length)kids.push(el("table",{class:"wk tp ex"},el("thead",{},el("tr",{},el("th",{},"Window"),el("th",{},"Chance"),el("th",{},"Usual fish"))),el("tbody",{},...X.map(w=>el("tr",{},el("td",{},due(w)),el("td",{},w.done?"Stocked "+dstr(w.done*DAY):late(w)?"Not reported yet":LEVEL[w.k]),el("td",{},round2(w.n)))))));
+ else kids.push(el("p",{class:"soft"},"No steady pattern in the last 5 years, so there's no estimate."));
  if(top>0)kids.push(el("p",{class:"soft"},"Usual fish per month, last 5 full years"),el("div",{class:"tm",role:"img","aria-label":"Usual fish per month: "+m.map((v,i)=>v?`${MON[i]} ${fmt(v)}`:"").filter(Boolean).join(", ")},...m.map((v,i)=>el("div",{},el("i",{style:`height:${v?Math.max(3,v/top*64):0}px`}),el("span",{class:i===now?"on":""},MON[i][0])))),el("p",{class:"soft"},`The tallest month averages ${fmt(top)} fish.`));
  const P=TR.full?o.p:o.p.slice(0,8);kids.push(el("table",{class:"wk tp"},el("thead",{},el("tr",{},el("th",{},"Date"),el("th",{},"Fish"),el("th",{},"Size"))),el("tbody",{},...P.map(r=>el("tr",{},el("td",{},dstr(r[0]*DAY,1)),el("td",{},`${fmt(r[4])} ${kind(r)}`),el("td",{},r[5]?each(r[5]).replace(/^about | each$/g,""):"Adults"))))));
  if(o.p.length>8)kids.push(el("button",{class:"lk",onclick:()=>{TR.full=!TR.full;troutList()}},TR.full?"Show fewer":`Show all ${o.p.length} since ${new Date(o.p.at(-1)[0]*DAY).getUTCFullYear()}`));
  kids.push(el("p",{class:"soft",style:"margin-top:6px"},"Latest fish from "+mill(o.p[0][6])+"."));return el("div",{class:"more"},...kids)}
-function troutList(){const box=$("tlist");if(!box)return;const A=TR.area,set=REGION[A]||(A?[A]:null),q=TR.q.trim().toLowerCase(),t0=TODAY/DAY;let L=TR.L.filter(o=>!set||set.includes(o.c));
+function expectList(box){const A=TR.area,set=REGION[A]||(A?[A]:null),q=TR.q.trim().toLowerCase(),t0=TODAY/DAY,kids=[];let L=TR.L.filter(o=>q?o.n.toLowerCase().includes(q)||o.c.toLowerCase()===q:!set||set.includes(o.c));
+ let X=L.flatMap(o=>ahead(o).map(w=>({o,w}))).filter(({w})=>(q||w.a<=t0+TR.ahead)&&(TR.maybe||q||w.k>=4));X.sort((a,b)=>a.w.c-b.w.c||b.w.k-a.w.k||a.o.n.localeCompare(b.o.n));
+ const where=A?(REGION[A]?A.replace(/ \(.*/,"")+" region":A+" County"):"Washington",span=TR.ahead===365?"year":TR.ahead+" days",cap=TR.all||q?X.length:25,lakes=new Set(X.map(x=>x.o.id)).size;
+ kids.push(el("p",{class:"lead"},q?X.length?"Expected in the next year":"No estimate for that lake":X.length?`${lakes} water${lakes===1?"":"s"} ${TR.maybe?"with a possible plant":"likely to be stocked"} in the next ${span}`:`Nothing expected in the next ${span}`),el("p",{class:"soft",style:"margin-bottom:8px"},q?"Searching all of Washington":where));
+ if(!q)kids.push(el("label",{class:"chk"},Object.assign(el("input",{type:"checkbox",onchange:e=>{TR.maybe=e.target.checked;TR.all=false;troutList()}}),{checked:TR.maybe}),"Include possible ones"));
+ if(!X.length)kids.push(el("p",{},q?"It needs plants around the same dates in at least 3 of the last 5 years.":"Try a longer time, a wider area or the possible ones."));
+ for(const{o,w}of X.slice(0,q?80:cap)){const id=o.id+w.c,on=TR.open===id,inn=w.a-t0;
+  kids.push(el("div",{class:"lkc"},el("button",{class:"lkb","aria-expanded":on,onclick:()=>{TR.open=on?null:id;TR.full=false;troutList()}},el("span",{class:"t"},el("b",{},o.n),el("span",{},due(w))),el("span",{class:"soft"},`${o.c?o.c+" County, ":""}${inn<=0?"window is open now":inn===1?"starts tomorrow":`starts in ${inn} days`}`),
+   el("span",{class:"pl"},w.done?`Already stocked ${dstr(w.done*DAY)}`:late(w)?`Usually stocked by now, but none reported yet`:`${LEVEL[w.k]}, usually about ${round2(w.n)} fish`),el("span",{class:"soft"},`Stocked around then in ${w.k} of the last 5 years: ${w.was.map(d=>dstr(d*DAY,1)).join("; ")}`)),on?lakeMore(o):null))}
+ if(X.length>cap)kids.push(el("button",{class:"plain",onclick:()=>{TR.all=true;troutList()}},`Show all ${X.length}`));
+ box.replaceChildren(...kids)}
+function troutList(){const box=$("tlist");if(!box)return;if(TR.view==="ahead")return expectList(box);const A=TR.area,set=REGION[A]||(A?[A]:null),q=TR.q.trim().toLowerCase(),t0=TODAY/DAY;let L=TR.L.filter(o=>!set||set.includes(o.c));
  if(q)L=TR.L.filter(o=>o.n.toLowerCase().includes(q)||o.c.toLowerCase()===q);else L=L.filter(o=>o.last>t0-TR.win);L=[...L].sort((a,b)=>b.last-a.last||a.n.localeCompare(b.n));
  const where=A?(REGION[A]?A.replace(/ \(.*/,"")+" region":A+" County"):"Washington",span=TR.win===365?"year":TR.win+" days",cap=TR.all||q?L.length:25,kids=[];
  kids.push(el("p",{class:"lead"},q?`${L.length||"No"} match${L.length===1?"":"es"} since ${new Date(TODAY).getUTCFullYear()-5}`:L.length?`${L.length} water${L.length===1?"":"s"} stocked in the last ${span}`:`Nothing stocked in the last ${span}`),el("p",{class:"soft",style:"margin-bottom:8px"},q?"Searching all of Washington":where));
@@ -1095,10 +1121,11 @@ function troutList(){const box=$("tlist");if(!box)return;const A=TR.area,set=REG
  box.replaceChildren(...kids)}
 function drawTrout(){loadTrout();const box=$("trout"),kids=[],link=(u,t)=>el("a",{href:u,target:"_blank",rel:"noopener"},t);
  if(!TR.L){box.replaceChildren(el("p",{class:"ask"},TR.err?TR.err+".":"Loading trout plants\u2026"),TR.err?el("button",{class:"plain",onclick:()=>loadTrout(true)},"Try again"):"");return}
- kids.push(el("div",{class:"ctl"},el("label",{class:"f"},"Where",el("select",{id:"tarea",onchange:e=>{TR.area=e.target.value;TR.all=false;TR.q="";try{localStorage.setItem("troutArea",TR.area)}catch(x){}drawTrout()}},el("option",{value:""},"All of Washington"),el("optgroup",{label:"Regions"},...Object.keys(REGION).map(r=>el("option",{value:r,selected:r===TR.area},r))),el("optgroup",{label:"Counties"},...[...COUNTY].sort().map(c=>el("option",{value:c,selected:c===TR.area},c+" County"))))),
-  seg([[30,"30 days"],[90,"90 days"],[365,"1 year"]],TR.win,k=>{TR.win=k;TR.all=false},"How far back"),
+ kids.push(el("div",{class:"ctl"},seg([["recent","Recent plants"],["ahead","Expected"]],TR.view,k=>{TR.view=k;TR.all=false;TR.open=null},"Recent or expected"),el("label",{class:"f"},"Where",el("select",{id:"tarea",onchange:e=>{TR.area=e.target.value;TR.all=false;TR.q="";try{localStorage.setItem("troutArea",TR.area)}catch(x){}drawTrout()}},el("option",{value:""},"All of Washington"),el("optgroup",{label:"Regions"},...Object.keys(REGION).map(r=>el("option",{value:r,selected:r===TR.area},r))),el("optgroup",{label:"Counties"},...[...COUNTY].sort().map(c=>el("option",{value:c,selected:c===TR.area},c+" County"))))),
+  TR.view==="ahead"?seg([[30,"Next 30 days"],[90,"90 days"],[365,"1 year"]],TR.ahead,k=>{TR.ahead=k;TR.all=false},"How far ahead"):seg([[30,"30 days"],[90,"90 days"],[365,"1 year"]],TR.win,k=>{TR.win=k;TR.all=false},"How far back"),
   el("label",{class:"f"},"Find a lake",el("input",{type:"search",id:"tq",value:TR.q,placeholder:"Such as Kress or Battle Ground",autocomplete:"off",oninput:e=>{TR.q=e.target.value;troutList()}}))),
-  el("div",{id:"tlist"}),el("p",{class:"warn"},"Stocked doesn\u2019t mean open. ",link(RULES,"Check WDFW\u2019s current rules")," before you go."),
+  el("div",{id:"tlist"}),TR.view==="ahead"?el("p",{class:"warn"},"These are estimates from past dates, not WDFW’s schedule. Weather, roads and hatchery supply can change plans."):null,el("p",{class:"warn"},"Stocked doesn\u2019t mean open. ",link(RULES,"Check WDFW\u2019s current rules")," before you go."),
+  TR.view==="ahead"?el("p",{class:"soft",style:"margin-bottom:8px"},"Tested on 2016 to 2025: very likely windows came true 84% of the time, likely ones 65% and possible ones 45%. About a third of plants came outside any window, so check recent plants too."):null,
   TR.err?el("p",{class:"soft"},`${TR.err}. Showing the copy saved ${new Date(TR.at).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}.`):null,
   el("p",{class:"soft"},"Fish of about a third of a pound or bigger. Sizes are averages. Plants can take a few days to be reported. Adult steelhead are hatchery fish moved into lakes, such as Kress and Horseshoe."),
   el("p",{class:"soft",style:"margin-top:8px"},"From WDFW\u2019s fish plant and hatchery records at data.wa.gov. See also ",link("https://wdfw.wa.gov/fishing/reports/stocking/trout-plants","WDFW\u2019s trout plant report"),"."));
@@ -1640,7 +1667,7 @@ draw();Promise.all(SPOT.map(hydrate)).then(drawHomeIf);load().then(()=>saveSpots
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;TODAY=today();drawHomeIf();(loaded&&Date.now()-loaded>36e5?load():Promise.resolve()).then(()=>saveSpots(false))});
 if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 /* version shown at the bottom; must match the number in sw.js */
-const VER=30,vb=el("button",{class:"plain",hidden:true,onclick:()=>location.reload()},"A new version is ready. Tap to update.");
+const VER=31,vb=el("button",{class:"plain",hidden:true,onclick:()=>location.reload()},"A new version is ready. Tap to update.");
 document.body.append(el("footer",{class:"soft",style:"padding:16px 16px 32px;text-align:center"},vb,el("div",{},"Version "+VER)));
 const fresh=()=>{if(/^http/.test(location.protocol))fetch("sw.js",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=/river-returns-(\d+)"/.exec(t);vb.hidden=!(m&&+m[1]>VER)}).catch(()=>{})};
 fresh();document.addEventListener("visibilitychange",()=>{if(!document.hidden)fresh()});
