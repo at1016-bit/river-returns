@@ -66,7 +66,7 @@ svg text{fill:var(--soft);font-size:13px}
 .bar.still{cursor:inherit;touch-action:auto}.pick{display:grid;grid-template-columns:52px 1fr 52px;gap:10px;align-items:center;margin:10px 0 4px;text-align:center}.pick .plain{padding:0;font-size:26px;line-height:1}.pick .scrub{min-height:84px}.rd{width:100%;margin-top:6px}.rd th,.rd td{white-space:normal;vertical-align:baseline}.rd th{vertical-align:bottom}.rd td{height:auto;padding-top:7px;padding-bottom:7px;font-size:16px}.rd i{display:inline-block;width:14px;border-top:3px solid;vertical-align:4px;margin-right:6px}#tip .rd i.b{border-color:var(--typ-line)}.rd td:first-child{white-space:nowrap}.rd th span{white-space:nowrap;margin:0!important;display:block}
 .row{cursor:pointer}.row.on{cursor:auto}.row button.t{width:100%;min-height:44px;align-items:center;background:none;border:0;padding:0;color:inherit;font-family:inherit;text-align:left}.row .pick{margin:12px 0 10px}.pick .now{font-size:17px;font-weight:600}
 .rd .hi{background:none;border:0;padding:0;min-height:30px;color:inherit;font:inherit;text-decoration:underline;text-decoration-color:var(--typ-line);text-underline-offset:4px}.rd .hi[aria-pressed=true]{font-weight:700;text-decoration-color:currentColor;text-decoration-thickness:2px}.legend i.rm{height:5px;border:0;width:34px;background:linear-gradient(90deg,var(--y0),var(--y4),var(--y9));vertical-align:2px}
-.day{border-top:1px solid var(--line);padding:12px 0}.day .hd,.day .sn{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.day h3{margin:0;font:700 22px/1.2 "Avenir Next Condensed","Avenir Next","Arial Narrow",sans-serif}.day h3 span{font-weight:500;color:var(--soft);margin-left:8px}.day .rn{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:baseline;margin:6px 0 8px}.rb{grid-column:1/-1;height:8px;background:var(--typ);border-radius:2px}.rb i{display:block;height:100%;background:var(--s1);border-radius:2px}.day .td{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;margin-top:6px;font-size:15px}.day .td em{grid-column:1/-1;font-style:normal;color:var(--soft)}.day h3,.day .tp{white-space:nowrap}.day .tp{font-size:15px}.day .td div{display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
+.day{border-top:1px solid var(--line);padding:12px 0}.day .hd,.day .sn{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.day h3{margin:0;font:700 22px/1.2 "Avenir Next Condensed","Avenir Next","Arial Narrow",sans-serif}.day h3 span{font-weight:500;color:var(--soft);margin-left:8px}.day .rn{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:baseline;margin:6px 0 8px}.rb{grid-column:1/-1;height:8px;background:var(--typ);border-radius:2px}.rb i{display:block;height:100%;background:var(--s1);border-radius:2px}.day .td{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;margin-top:6px;font-size:15px}.day .td em{grid-column:1/-1;font-style:normal;color:var(--soft)}.day h3,.day .tp{white-space:nowrap}.day .tp{font-size:15px}.lk{background:none;border:0;padding:4px 0;min-height:36px;color:inherit;font:inherit;text-decoration:underline;text-decoration-color:var(--typ-line);text-underline-offset:4px}.dn{display:grid;grid-template-columns:52px 1fr 52px;gap:10px;align-items:center;margin-top:14px}.dn .plain{padding:0;margin:3px 0 0;font-size:26px;line-height:1;min-height:48px}.dn input{text-align:center;margin-top:3px}#tsvg{cursor:ew-resize}svg,.bar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.day .td div{display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
 .cal{position:relative;margin-top:14px}.cal .r{display:grid;grid-template-columns:112px 1fr;gap:10px;align-items:center;border:0;border-top:1px solid var(--line);background:none;width:100%;padding:0;min-height:54px;text-align:left;color:inherit;font:inherit}.cal .r b{font-size:15px;line-height:1.2;font-weight:600;display:block}.cal .r small{font-size:13px;color:var(--soft)}.cal .g{position:relative;align-self:stretch;min-height:54px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 8.3333%)}.cal .g .yr{position:absolute;left:0;right:0;top:calc(50% - 8px);height:16px;margin:0;background:none;border-radius:0}.cal .g:after{content:"";position:absolute;top:0;bottom:0;left:var(--now);width:2px;background:var(--sc)}.cal .m{display:grid;grid-template-columns:112px 1fr;gap:10px;font-size:13px;color:var(--soft)}.cal .m div{display:flex}.cal .m span{flex:1;text-align:center}.cal .m .on{color:var(--ink);font-weight:700}
 .how{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}.how h2{margin:0 0 6px}.how p{margin:0 0 6px}
 .bar u{position:absolute;top:0;bottom:0;background:var(--typ-line);border-radius:2px;min-width:3px}
@@ -112,7 +112,7 @@ details p{margin:0 0 10px}
 <p>To check a date, drag on the chart to see every season drawn there on the same date. Below it, the typical season and each selected season have their own bars, and dragging one moves only that one. "Usually in" is the share of a finished run that had been counted by that date. It isn't this season's percentage, because nobody knows the final total until the run ends. All counts are preliminary, and WDFW revises them.</p>
 <p>Source: Washington Department of Fish and Wildlife, Hatchery Adult Salmon Returns, data.wa.gov. River flow: U.S. Geological Survey, waterdata.usgs.gov. Forecasts: National Weather Service, water.noaa.gov. Weather: National Weather Service, weather.gov. Tides: NOAA, tidesandcurrents.noaa.gov. This is not a government app.</p>
 </details>
-<p class="soft" style="font-size:14px">Version 24</p>
+<p class="soft" style="font-size:14px">Version 25</p>
 </div>
 </main>
 <script>
@@ -189,11 +189,11 @@ const PLACE={"Nooksack River":[48.8417,-122.2943],"Whatcom Creek":[48.755,-122.4
 "Sol Duc River":[48.0443,-123.9591],"Bogachiel River":[47.8944,-124.3571],"Humptulips River":[47.2315,-123.9741],"Wishkah River":[47.11,-123.77],"Wynoochee River":[47.0115,-123.6554],"Van Winkle Creek (Lake Aberdeen)":[46.976,-123.738],"Satsop River":[47.0007,-123.4949],"Skookumchuck River":[46.772,-122.9243],"Willapa River":[46.6509,-123.6527],
 "Nemah River":[46.4915,-123.8346],"Naselle River":[46.374,-123.7435],"Grays River":[46.3932,-123.4788],"Elochoman River":[46.2212,-123.3423],"Cowlitz River":[46.5104,-122.6162],"Toutle River":[46.335,-122.8408],"Kalama River":[46.0448,-122.8154],"Lewis River":[45.9517,-122.564],"Washougal River":[45.6232,-122.2976],
 "Columbia at Hanford Reach":[46.6287,-119.8647],"Wenatchee River":[47.5831,-120.6195],"Columbia at Wells Dam":[47.9465,-119.8667],"Snake River":[46.0971,-116.9777],"Tucannon River":[46.5054,-118.0663],"Touchet River":[46.277,-118.1116],"Grande Ronde River":[45.9457,-117.451]};
-/* NOAA tide station nearest each river's mouth: [number, place]. Rivers without one aren't tidal near salt water */
-const TIDE={"Nooksack River":["9449211","Bellingham"],"Whatcom Creek":["9449211","Bellingham"],"Samish River":["9448682","Padilla Bay"],"Skagit River":["9448558","La Conner"],"Stillaguamish River":["9448094","Kayak Point"],"Skykomish River":["9447659","Everett"],"Snoqualmie River":["9447659","Everett"],"Green River (Duwamish)":["9447029","the Duwamish Waterway"],
-"Puyallup River":["9446484","Tacoma"],"Minter Creek":["9446291","Wauna"],"Chambers Creek":["9446714","Steilacoom"],"Deschutes River (Olympia)":["9446969","Olympia"],"Skokomish River":["9445478","Union"],"Finch Creek (Hoodsport)":["9445478","Union"],"Dungeness River":["9444471","Dungeness"],"Elwha River":["9444090","Port Angeles"],
-"Sol Duc River":["9442396","La Push"],"Bogachiel River":["9442396","La Push"],"Humptulips River":["9441156","Point Brown"],"Wishkah River":["9441187","Aberdeen"],"Wynoochee River":["9441187","Aberdeen"],"Van Winkle Creek (Lake Aberdeen)":["9441187","Aberdeen"],"Satsop River":["9441187","Aberdeen"],"Willapa River":["9440886","Raymond"],
-"Nemah River":["9440723","Long Island, Willapa Bay"],"Naselle River":["9440691","the Naselle swing bridge"],"Grays River":["9440563","Hungry Harbor"],"Elochoman River":["9440569","Skamokawa"],"Cowlitz River":["9440422","Longview"],"Kalama River":["9440357","Kalama"],"Lewis River":["9439201","St. Helens"],"Washougal River":["9440047","Washougal"]};
+/* NOAA tide station nearest each river's mouth: [number, place, 1 if NOAA publishes its height every 6 minutes]. Rivers without one aren't tidal near salt water */
+const TIDE={"Nooksack River":["9449211","Bellingham"],"Whatcom Creek":["9449211","Bellingham"],"Samish River":["9448682","Padilla Bay",1],"Skagit River":["9448558","La Conner"],"Stillaguamish River":["9448094","Kayak Point"],"Skykomish River":["9447659","Everett",1],"Snoqualmie River":["9447659","Everett",1],"Green River (Duwamish)":["9447029","the Duwamish Waterway"],
+"Puyallup River":["9446484","Tacoma",1],"Minter Creek":["9446291","Wauna",1],"Chambers Creek":["9446714","Steilacoom"],"Deschutes River (Olympia)":["9446969","Olympia"],"Skokomish River":["9445478","Union",1],"Finch Creek (Hoodsport)":["9445478","Union",1],"Dungeness River":["9444471","Dungeness"],"Elwha River":["9444090","Port Angeles",1],
+"Sol Duc River":["9442396","La Push",1],"Bogachiel River":["9442396","La Push",1],"Humptulips River":["9441156","Point Brown"],"Wishkah River":["9441187","Aberdeen",1],"Wynoochee River":["9441187","Aberdeen",1],"Van Winkle Creek (Lake Aberdeen)":["9441187","Aberdeen",1],"Satsop River":["9441187","Aberdeen",1],"Willapa River":["9440886","Raymond"],
+"Nemah River":["9440723","Long Island, Willapa Bay"],"Naselle River":["9440691","the Naselle swing bridge"],"Grays River":["9440563","Hungry Harbor"],"Elochoman River":["9440569","Skamokawa",1],"Cowlitz River":["9440422","Longview",1],"Kalama River":["9440357","Kalama",1],"Lewis River":["9439201","St. Helens",1],"Washougal River":["9440047","Washougal",1]};
 const SKIP=/BROODSTOCK/;
 /* key, label, month the season starts, options: x = season spans two years, odd = mainly odd years, lake = not a river fishery */
 const RUNS=[["Chinook|Spring","Spring Chinook",2],["Chinook|Summer","Summer Chinook",3],["Chinook|Fall","Fall Chinook",5],
@@ -208,7 +208,7 @@ const FIRST=2004,API="https://data.wa.gov/resource/9q4e-xhag.json",MON=["January
 const $=i=>document.getElementById(i),DAY=864e5,fmt=n=>Math.round(n).toLocaleString("en-US");
 const utc=(y,m,d)=>Date.UTC(y,m-1,d),dstr=(t,y)=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC",...(y?{year:"numeric"}:{})});
 const today=()=>{const n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())};let TODAY=today(),E=[],loaded=0;
-let D=[],LAST=0,G={},C={},job=0,S={run:"Coho|Type S",origin:null,go:null,gv:"list",goM:0,rep:0,fr:"7",fy:0,ca:"",cb:"",cust:null,ft:null,pin:null,trap:"",jacks:false,mode:"week",yrs:10,sd:null,sy:{},slots:null,hi:0,all:false,from:0,to:0};try{const v=+localStorage.getItem("yrs");if(v===1||v===5)S.yrs=v}catch(e){}
+let D=[],LAST=0,G={},C={},job=0,S={run:"Coho|Type S",origin:null,go:null,gv:"list",wv:"days",td:null,tm:null,goM:0,rep:0,fr:"7",fy:0,ca:"",cb:"",cust:null,ft:null,pin:null,trap:"",jacks:false,mode:"week",yrs:10,sd:null,sy:{},slots:null,hi:0,all:false,from:0,to:0};try{const v=+localStorage.getItem("yrs");if(v===1||v===5)S.yrs=v}catch(e){}
 
 function pack(rows,V){return rows.map(r=>{const t=r.trapsite||r.facility;if(SKIP.test(t))return null;const p=V.traps.find(x=>x[0].test(t));if(!p)return null;const k=r.species+"|"+(r.run||"NA");
  return[Date.parse(r.date.slice(0,10)+"T00:00Z")/DAY,ALIAS[k]||k,/^HATCH/.test(r.origin)?"H":/^WILD/.test(r.origin)?"W":"U",p[1],+r.a||0,+r.j||0]}).filter(Boolean)}
@@ -328,33 +328,78 @@ async function getWx(V){const get=async u=>{const r=await net(u);if(!r.ok)throw 
  const find=async()=>{const j=(await get("https://api.weather.gov/points/"+PLACE[V.name])).properties;P={u:j.forecastGridData,c:j.relativeLocation?.properties?.city||""};store("readwrite",s=>s.put(P,"wp"+V.name)).catch(()=>{});return get(P.u)};
  const j=P?await get(P.u).catch(e=>{if(e instanceof TypeError)throw e;return find()}):await find();
  return{at:Date.now(),city:P.c,days:wxDays(j.properties)}}
-async function getTide(V,from){const r=await net(`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=RiverReturns&begin_date=${from.replace(/-/g,"")}&range=192&datum=MLLW&station=${TIDE[V.name][0]}&time_zone=lst_ldt&units=english&interval=hilo&format=json`);if(!r.ok)throw Error("The tide site answered with error "+r.status);
- const j=await r.json();if(!j.predictions)throw Error("The tide site sent no predictions");return{from,P:j.predictions.map(p=>[p.t,+p.v,p.type[0]])}}
+/* midnight at the start of a day in Washington, clock changes included */
+const midnight=k=>{const z=Date.parse(k+"T00:00Z");for(const h of[7,8])if(dayKey(z+h*36e5)===k&&dayKey(z+h*36e5-6e4)!==k)return z+h*36e5;return z+8*36e5},addDay=(k,n)=>new Date(Date.parse(k+"T12:00Z")+n*DAY).toISOString().slice(0,10);
+async function tides(id,a,b,every){const g=t=>encodeURIComponent(new Date(t).toISOString().slice(0,16).replace(/-/g,"").replace("T"," "));
+ const r=await net(`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=RiverReturns&begin_date=${g(a)}&end_date=${g(b)}&datum=MLLW&station=${id}&time_zone=gmt&units=english&interval=${every}&format=json`);if(!r.ok)throw Error("The tide site answered with error "+r.status);
+ const j=await r.json();if(!j.predictions)throw Error("The tide site has no predictions for this");return j.predictions.map(p=>[Date.parse(p.t.replace(" ","T")+"Z"),+p.v,(p.type||"")[0]])}
+/* highs and lows for the week, with half a day spare at each end */
+const getTide=async(V,from)=>({from,P:await tides(TIDE[V.name][0],midnight(from)-DAY/2,midnight(addDay(from,8))+DAY/2,"hilo")});
+/* one day for the chart: highs and lows, plus every 6 minutes where NOAA publishes it */
+const TC={};
+function loadDay(V,k){const id=TIDE[V.name][0],key=id+k,F=TC[key]??={};if(F.busy||F.done||F.err)return F;F.busy=1;const a=midnight(k),b=midnight(addDay(k,1)),W=(WX[V.name]||{}).t;
+ const covers=P=>P&&P.length&&P[0][0]<=a&&P.at(-1)[0]>=b;if(W&&covers(W.P))F.H=W.P.filter(p=>p[0]>=a-DAY/2&&p[0]<=b+DAY/2);
+ const show=()=>{if(tab==="wx"&&RIVER===V&&S.wv==="tide"&&(S.td||dayKey(Date.now()))===k)drawWx()};
+ Promise.all([F.H||tides(id,a-DAY/2,b+DAY/2,"hilo").then(P=>{F.H=P}),TIDE[V.name][2]&&tides(id,a,b,"6").then(P=>{F.C=P})]).then(()=>{F.done=1}).catch(e=>{F.err=e instanceof TypeError?"The tide site didn't respond":e.message}).then(()=>{F.busy=0;show()});
+ return F}
+/* height between a high and a low, as a smooth wave */
+const wave=(H,t)=>{const k=H.findIndex(p=>p[0]>=t);if(k<0||(k===0&&H[0][0]!==t))return null;if(k===0)return H[0][1];const p=H[k-1],q=H[k];return p[1]+(q[1]-p[1])*(1-Math.cos(Math.PI*(t-p[0])/(q[0]-p[0])))/2};
+function drawTide(){const V=RIVER,today=dayKey(Date.now()),k=S.td||today,F=loadDay(V,k),a=midnight(k),b=midnight(addDay(k,1)),kids=[],full=new Date(k+"T12:00Z").toLocaleDateString("en-US",{timeZone:"UTC",weekday:"long",month:"long",day:"numeric",year:"numeric"});
+ const go=d=>{if(d>="1990-01-01"&&d<="2050-12-31"){S.td=d===today?null:d;const t=scrollY;draw();scrollTo(0,t)}};
+ kids.push(el("div",{class:"dn"},el("button",{class:"plain","aria-label":"Previous day",onclick:()=>go(addDay(k,-1))},"\u2039"),el("label",{class:"f"},el("span",{class:"vh"},"Tide date"),el("input",{type:"date",id:"tday",value:k,min:"1990-01-01",max:"2050-12-31",onchange:e=>{if(e.target.value)go(e.target.value)}})),el("button",{class:"plain","aria-label":"Next day",onclick:()=>go(addDay(k,1))},"\u203a")));
+ if(k!==today)kids.push(el("button",{class:"plain",style:"margin:12px 0 0",onclick:()=>go(today)},"Back to today"));
+ const at=F.C&&F.C.length?t=>{const i=F.C.findIndex(p=>p[0]>=t);if(i<0)return null;if(i===0)return F.C[0][0]===t?F.C[0][1]:null;const p=F.C[i-1],q=F.C[i];return p[1]+(q[1]-p[1])*(t-p[0])/(q[0]-p[0])}:F.H?t=>wave(F.H,t):null,P=[];if(at)for(let t=a;t<=b;t+=6*6e4){const v=at(t);if(v!=null)P.push([t,v])}
+ if(P.length<2){kids.push(el("p",{style:"padding:14px 0"},F.err?F.err+".":`Loading tides for ${full}\u2026`),F.err?el("button",{class:"plain",onclick:()=>{delete TC[TIDE[V.name][0]+k];draw()}},"Try again"):"");return kids}
+ const HL=(F.H||[]).filter(p=>p[0]>=a&&p[0]<b),v=[...P,...HL].map(p=>p[1]),lo0=Math.min(0,...v),hi0=Math.max(...v),st=[.5,1,2,5].find(q=>(hi0-lo0)/q<=6)||5,lo=Math.floor((lo0-st*.15)/st)*st,hi=Math.ceil((hi0+st*.35)/st)*st,X=t=>PL+(t-a)/(b-a)*(W-PL-PR),Y=q=>18+(hi-q)/(hi-lo)*(H-42);
+ const[up,dn]=sun(k,...PLACE[V.name]);let g=`<rect x="${X(a)}" y="18" width="${X(up)-X(a)}" height="${H-42}" fill="var(--typ)" opacity=".7"/><rect x="${X(dn)}" y="18" width="${X(b)-X(dn)}" height="${H-42}" fill="var(--typ)" opacity=".7"/>`;
+ for(let q=lo;q<=hi+1e-9;q+=st)g+=`<line x1="${PL}" x2="${W-PR}" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--line)"/><text x="${PL-6}" y="${Y(q)+4}" text-anchor="end">${+q.toFixed(1)}</text>`;
+ g+=`<text x="${PL}" y="10">Height in feet</text>`;
+ for(const h of[0,6,12,18,24]){let t=h===24?b:a+h*36e5;if(h&&h<24){const w=+new Date(t).toLocaleString("en-US",{timeZone:PTZ,hour:"numeric",hourCycle:"h23"});t+=(h-w)*36e5}g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${H-24}" y2="${H-20}" stroke="var(--soft)"/><text x="${X(t)}" y="${H-5}" text-anchor="${h===0?"start":h===24?"end":"middle"}">${h%12||12} ${h%24<12?"AM":"PM"}</text>`}
+ g+=`<path d="${P.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join("")}" fill="none" stroke="var(--s1)" stroke-width="2.5" stroke-linejoin="round"/>`;
+ for(const p of HL)g+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="var(--card)" stroke="var(--s1)" stroke-width="2"/>`;
+ if(k===today)g+=`<line x1="${X(Date.now())}" x2="${X(Date.now())}" y1="18" y2="${H-24}" stroke="var(--ink)" stroke-dasharray="3 3"/>`;
+ const h=document.createElement("div");h.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="slider" tabindex="0" id="tsvg" aria-label="Time of day on the tide chart" aria-valuemin="0" aria-valuemax="1440">${g}<g id="tcur"></g></svg>`;
+ const svg=h.firstChild,say=el("div",{class:"scrub"});let cur=a;
+ const set=(t,keep)=>{t=cur=Math.max(a,Math.min(b,Math.round((t-a)/3e5)*3e5+a));if(!keep)S.tm=t-a;const q=at(t)??P.at(-1)[1],z=(at(Math.min(b,t+6e5))??q)-(at(Math.max(a,t-6e5))??q);svg.querySelector("#tcur").innerHTML=`<line x1="${X(t)}" x2="${X(t)}" y1="18" y2="${H-24}" stroke="var(--sc)" stroke-width="2"/><circle cx="${X(t)}" cy="${Y(q)}" r="5.5" fill="var(--sc)" stroke="var(--card)" stroke-width="2"/>`;
+  const near=HL.find(p=>Math.abs(p[0]-t)<=6e5),text=near?near[2]==="H"?"high tide":"low tide":z>0?"rising":"falling",c=t===b?"12:00 AM (midnight)":clock(t);svg.setAttribute("aria-valuenow",Math.round((t-a)/6e4));svg.setAttribute("aria-valuetext",`${c}, ${q.toFixed(1)} feet, ${text}`);
+  say.replaceChildren(el("div",{class:"soft"},full),el("div",{class:"d"},c),el("div",{class:"now"},`${q.toFixed(1)} ft, ${text}`))};
+ const mv=e=>{const r=svg.getBoundingClientRect();set(a+((e.clientX-r.left)/r.width*W-PL)/(W-PL-PR)*(b-a))};let on=0;svg.onpointerdown=e=>{on=1;try{svg.setPointerCapture(e.pointerId)}catch(x){}mv(e)};svg.onpointermove=e=>{if(on)mv(e)};svg.onpointerup=svg.onpointercancel=()=>{on=0};
+ svg.onkeydown=e=>{const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(d){e.preventDefault();set(cur+d*3e5)}};
+ const arrow=d=>el("button",{class:"plain","aria-label":d<0?"5 minutes earlier":"5 minutes later",onclick:()=>set(cur+d*3e5)},d<0?"\u2039":"\u203a");
+ set(S.tm!=null?a+S.tm:k===today?Date.now():a+12*36e5,1);
+ kids.push(el("div",{class:"panel"},el("div",{class:"pick",style:"margin-top:0"},arrow(-1),say,arrow(1)),svg,el("div",{class:"legend"},el("span",{},el("i",{style:"border-color:var(--s1)"}),"Tide height"),el("span",{},el("i",{class:"b",style:"border-top:0"}),"Dark"),k===today?el("span",{},el("i",{style:"border-color:var(--ink);border-top-style:dashed"}),"Now"):null)),
+  el("div",{class:"day",style:"border:0"},el("div",{class:"td"},...HL.map(p=>el("div",{},el("span",{},p[2]==="H"?"High ":"Low "),el("b",{},clock(p[0])+" "),el("span",{class:"soft"},p[1].toFixed(1)+" ft")))),el("div",{class:"sn",style:"margin-top:10px"},el("span",{},"Sunrise ",el("b",{},clock(up))),el("span",{},"Sunset ",el("b",{},clock(dn))))));
+ if(!F.C&&!F.busy)kids.push(el("p",{class:"soft",style:"margin-bottom:8px"},TIDE[V.name][2]?"Only the high and low times loaded, so the curve between them is an estimate.":"NOAA gives only high and low times for this station, so the curve between them is an estimate."));
+ return kids}
 async function loadWx(V){const F=WX[V.name]??={},k=dayKey(Date.now());if(F.busy||(F.at&&Date.now()-F.at<18e5&&F.k===k))return;F.busy=1;F.e1=F.e2="";
  const why=(e,n)=>e instanceof TypeError?`The ${n} site didn't respond`:e.message,show=()=>{if(tab==="wx"&&RIVER===V)drawWx()};
  if(!F.w)try{F.w=await store("readonly",s=>s.get("wx"+V.name))}catch(e){}
- if(!F.t)try{F.t=await store("readonly",s=>s.get("td"+V.name))}catch(e){}
+ if(!F.t)try{F.t=await store("readonly",s=>s.get("th"+V.name))}catch(e){}
  show();
  await Promise.all([getWx(V).then(w=>{F.w=w;store("readwrite",s=>s.put(w,"wx"+V.name)).catch(()=>{})}).catch(e=>{F.e1=why(e,"weather")}).then(show),
-  TIDE[V.name]&&!(F.t&&F.t.from===k)&&getTide(V,k).then(t=>{F.t=t;store("readwrite",s=>s.put(t,"td"+V.name)).catch(()=>{})}).catch(e=>{F.e2=why(e,"tide")})]);
+  TIDE[V.name]&&!(F.t&&F.t.from===k)&&getTide(V,k).then(t=>{F.t=t;store("readwrite",s=>s.put(t,"th"+V.name)).catch(()=>{})}).catch(e=>{F.e2=why(e,"tide")})]);
  F.at=Date.now();F.k=k;F.busy=0;show()}
 function drawWx(){const V=RIVER,F=WX[V.name]||{};if(!F.busy)loadWx(V);const K=WX[V.name],w=K.w,box=$("wx"),kids=[],t0=dayKey(Date.now()),keys=[...Array(7)].map((_,i)=>new Date(Date.parse(t0+"T12:00Z")+i*DAY).toISOString().slice(0,10));
  const ok=(d,i)=>d&&(i===0?d.h>0:d.h>=18),name=(k,o)=>new Date(k+"T12:00Z").toLocaleDateString("en-US",{timeZone:"UTC",...o}),inch=r=>r<.005?"0":r<1?r.toFixed(2):r.toFixed(1);
  const R=keys.map((k,i)=>w&&ok(w.days[k],i)?w.days[k].rain:null),have=R.filter(r=>r!==null),sum=have.reduce((a,b)=>a+b,0),top=Math.max(0,...have),long=(k,i)=>i===0?"today":i===1?"tomorrow":name(k,{weekday:"long"});
+ const[la,lo]=PLACE[V.name],tideView=S.wv==="tide"&&TIDE[V.name];if(TIDE[V.name])kids.push(seg([["days","7 days"],["tide","Tide chart"]],S.wv,k=>S.wv=k,"Weather or tides"));
+ if(tideView)kids.push(...drawTide());else{
  if(have.length){const n=have.length;kids.push(el("p",{class:"lead"},sum<.05?`Little or no rain through ${name(keys[R.findLastIndex?R.findLastIndex(r=>r!==null):n-1],{weekday:"long"})}`:`About ${inch(sum)} in of rain over ${n} days, most ${(d=>/^to/.test(d)?d:"on "+d)(long(keys[R.indexOf(top)],R.indexOf(top)))}`))}
  else kids.push(el("p",{class:"lead"},K.busy?"Loading the forecast…":"No rain forecast right now"));
  if(K.e1)kids.push(el("p",{class:"soft"},K.e1+(w?`. Showing the forecast saved ${new Date(w.at).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}.`:". Sunrise and sunset still work.")),el("button",{class:"plain",onclick:()=>{K.at=0;loadWx(V)}},"Try again"));
- const big=Math.max(1,top),[la,lo]=PLACE[V.name];
- keys.forEach((k,i)=>{const d=w&&w.days[k],r=R[i],[up,dn]=sun(k,la,lo),T=((K.t||{}).P||[]).filter(p=>p[0].slice(0,10)===k);
+ const big=Math.max(1,top);
+ keys.forEach((k,i)=>{const d=w&&w.days[k],r=R[i],[up,dn]=sun(k,la,lo),T=((K.t||{}).P||[]).filter(p=>dayKey(p[0])===k);
   kids.push(el("div",{class:"day"},el("div",{class:"hd"},el("h3",{},i===0?"Today ":name(k,{weekday:"long"})+" ",el("span",{},name(k,{month:"short",day:"numeric"}))),d&&(d.hi!=null||d.lo!=null)?el("span",{class:"tp"},d.hi!=null?`High ${d.hi}°`:"",d.hi!=null&&d.lo!=null?", ":"",d.lo!=null?`low ${d.lo}°`:""):null),
    r===null?null:el("div",{class:"rn"},el("b",{},r<.005?"No rain":`${inch(r)} in rain`),el("span",{class:"soft"},(r<.005&&d.pop<15?"":`${Math.round(d.pop)}% chance`)+(i===0&&d.h<20?(r<.005&&d.pop<15?"for the rest of today":" for the rest of today"):"")),el("div",{class:"rb"},el("i",{style:`width:${Math.min(100,r/big*100)}%`}))),
    el("div",{class:"sn"},el("span",{},"Sunrise ",el("b",{},clock(up))),el("span",{},"Sunset ",el("b",{},clock(dn)))),
-   T.length?el("div",{class:"td"},el("em",{},"Tides"),...T.map(p=>{const[h,m]=p[0].slice(11).split(":");return el("div",{},el("span",{},p[2]==="H"?"High ":"Low "),el("b",{},`${h%12||12}:${m} ${h<12?"AM":"PM"} `),el("span",{class:"soft"},p[1].toFixed(1)+" ft"))})):null))});
+   T.length?el("div",{class:"td"},el("em",{},el("button",{class:"lk",onclick:()=>{S.wv="tide";S.td=k===t0?null:k;draw();scrollTo(0,0)}},"Tide chart for "+(i===0?"today":name(k,{weekday:"long"})))),...T.map(p=>{return el("div",{},el("span",{},p[2]==="H"?"High ":"Low "),el("b",{},clock(p[0])+" "),el("span",{class:"soft"},p[1].toFixed(1)+" ft"))})):null))});
+}
  const link=(u,t)=>el("a",{href:u,target:"_blank",rel:"noopener"},t);
  if(TIDE[V.name]){if(K.e2)kids.push(el("p",{class:"soft"},K.e2+", so tides may be missing."));kids.push(el("p",{class:"soft",style:"margin-top:12px"},`Tides are for ${TIDE[V.name][1]}, the closest station to the river mouth. High and low water come later as you go upriver, and strong flow can hide the tide. Upper stretches aren't tidal.`))}
  else kids.push(el("p",{class:"soft",style:"margin-top:12px"},"There are no tides here. This river doesn't flow straight into tidal water."));
- kids.push(el("p",{class:"soft",style:"margin-top:8px"},`The forecast is for ${w&&w.city?"the area near "+w.city:"the area by the river gauge"}. Rain higher in the hills can be much heavier, and that's what raises the river.`),
-  el("p",{class:"soft",style:"margin-top:8px"},"Sources: ",link(`https://forecast.weather.gov/MapClick.php?lat=${la}&lon=${lo}`,"National Weather Service forecast"),TIDE[V.name]?", ":"",TIDE[V.name]?link("https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id="+TIDE[V.name][0],"NOAA tide predictions"):"",". Sun times are calculated on your phone."));
+ if(!tideView)kids.push(el("p",{class:"soft",style:"margin-top:8px"},`The forecast is for ${w&&w.city?"the area near "+w.city:"the area by the river gauge"}. Rain higher in the hills can be much heavier, and that's what raises the river.`));
+ else kids.push(el("p",{class:"soft",style:"margin-top:8px"},"Heights are above the usual lowest tide. These are predictions, for past dates too. Wind, storms and river flow change the real level."));
+ kids.push(el("p",{class:"soft",style:"margin-top:8px"},"Sources: ",link(`https://forecast.weather.gov/MapClick.php?lat=${la}&lon=${lo}`,"National Weather Service forecast"),TIDE[V.name]?", ":"",TIDE[V.name]?link("https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id="+TIDE[V.name][0],"NOAA tide predictions"):"",". Sun times are calculated on your phone."));
  box.replaceChildren(...kids)}
 /* ---------- River flow (U.S. Geological Survey) ---------- */
 const USGS="https://api.waterdata.usgs.gov/",FL={};
@@ -750,7 +795,7 @@ function strips(M,unit){
  return box}
 
 for(const a of[PS,CO,LC,UC])$("river").append(el("optgroup",{label:a},...RIVERS.filter(r=>r.area===a).map(r=>el("option",{value:r.name,selected:r===RIVER},r.name))));
-$("river").onchange=e=>{RIVER=RIVERS.find(r=>r.name===e.target.value);try{localStorage.setItem("river",RIVER.name)}catch(x){}
+$("river").onchange=e=>{S.td=null;S.tm=null;RIVER=RIVERS.find(r=>r.name===e.target.value);try{localStorage.setItem("river",RIVER.name)}catch(x){}
  D=[];Object.assign(S,{origin:null,go:null,trap:"",slots:null,hi:0,sd:null,sy:{},fy:0,ft:null,pin:null,from:0,to:0,all:false});load()};
 $("from").onchange=e=>{S.from=+e.target.value;fix("to");draw()};$("to").onchange=e=>{S.to=+e.target.value;fix("from");draw()};
 /* keep From before Through within the season */
