@@ -1,5 +1,5 @@
 # River Returns: emails you when WDFW reports a trout plant in Cowlitz, Clark or Skamania County,
-# and when a very likely stocking window is about to open.
+# plus a short "still working" note after 30 days with nothing to report.
 # It can only read this repository's messages and post new ones. It can't change your app's files.
 name: Trout alerts
 on:
@@ -20,13 +20,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           node - <<'END'
-          const DAY=864e5,COUNTIES=["Cowlitz","Clark","Skamania"],SOON=7,QUIET=30,MARK="river-returns-notes";
+          const DAY=864e5,COUNTIES=["Cowlitz","Clark","Skamania"],QUIET=30,MARK="river-returns-notes";
           const REPO=process.env.GITHUB_REPOSITORY,OWNER=process.env.GITHUB_REPOSITORY_OWNER,TOKEN=process.env.GH_TOKEN;
           /* From here to the next note, this is the app's own code, so the emails and the Trout tab agree. */
           const REGION={"Eastern (Region 1)":["Asotin","Columbia","Ferry","Garfield","Lincoln","Pend Oreille","Spokane","Stevens","Walla Walla","Whitman"],"North Central (Region 2)":["Adams","Chelan","Douglas","Grant","Okanogan"],"South Central (Region 3)":["Benton","Franklin","Kittitas","Yakima"],"North Puget Sound (Region 4)":["Island","King","San Juan","Skagit","Snohomish","Whatcom"],"Southwest (Region 5)":["Clark","Cowlitz","Klickitat","Lewis","Skamania","Wahkiakum"],"Coastal and South Sound (Region 6)":["Clallam","Grays Harbor","Jefferson","Kitsap","Mason","Pacific","Pierce","Thurston"]};
           const COUNTY=Object.values(REGION).flat(),TR={};
-          const fmt=n=>Math.round(n).toLocaleString("en-US"),two=v=>{const k=10**Math.max(0,Math.floor(Math.log10(Math.max(1,v)))-1);return fmt(Math.round(v/k)*k)},dstr=t=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"});
-          const median=a=>{a=[...a].sort((x,y)=>x-y);const n=a.length;return n?n%2?a[n>>1]:(a[n/2-1]+a[n/2])/2:0};
+          const fmt=n=>Math.round(n).toLocaleString("en-US"),dstr=t=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"});
           const WORD={LK:"Lake",LKS:"Lakes",PD:"Pond",PDS:"Ponds",RES:"Reservoir",CR:"Creek",C:"Creek",R:"River",PRK:"Park",PK:"Park",CO:"County",LTL:"Little",LITTL:"Little",ISL:"Island",JV:"Juvenile",ADLT:"Adult",HRBR:"Harbor",EVNT:"Event",UPR:"Upper",COL:"Columbia",ST:"St.",N:"North",E:"East",W:"West",NP:"net pens"};
           const codeCounty=k=>COUNTY.find(c=>c.toUpperCase().startsWith(k.split("/")[0].trim())),CFIX={"BLACK LK (24)":"Pacific","MAYFIELD LK (26)":"Lewis","COWLITZ R @ MAYFIELD":"Lewis"};
           /* "KRESS LK (COWL)" becomes ["Kress Lake", "Cowlitz", ""]; the last part tells apart lakes that share a name */
@@ -44,15 +43,6 @@ jobs:
           function troutUse(rec){const L={},multi={},cty={};for(const r of rec.rows)if(r[2])cty[r[1]]??=r[2];for(const r of rec.rows){r[2]=r[2]||cty[r[1]]||"";const[n,c,k]=TR.nm?.[r[1]+"|"+r[2]]??((TR.nm??={})[r[1]+"|"+r[2]]=lakeName(r[1],r[2]));if(k)((multi[n+"|"+c]??=new Set).add(k));r.k=[n,c,k]}
            for(const r of rec.rows){const[n,c,k]=r.k,many=k&&multi[n+"|"+c].size>1,id=n+"|"+c+(many?"|"+k:""),o=L[id]??={id,n:n+(many?` (${k})`:""),c,p:[]};o.p.push(r)}
            for(const id in L){L[id].p.sort((a,b)=>b[0]-a[0]);L[id].last=L[id].p[0][0]}TR.L=Object.values(L);TR.at=rec.at}
-          const NEAR=10;
-          function expect(P,t0,days=365){const lo=t0-4*NEAR,hi=t0+days+2*NEAR,T=P.filter(r=>r[5]>0&&r[0]<=t0),far=(a,b)=>Math.abs(a-b);
-           /* plants from 1 to 5 years ago, moved forward to the coming year: [expected day, record] */
-           const Z=[1,2,3,4,5].map(i=>{const s=Math.round(365.25*i);return T.map(r=>[r[0]+s,r]).filter(x=>x[0]>=lo-NEAR&&x[0]<=hi+NEAR)});
-           if([1,2,3,4,5].filter(i=>T.some(r=>r[0]<=t0-365.25*(i-1)&&r[0]>t0-365.25*i)).length<3)return[];
-           const C=[];for(let c=lo;c<=hi;c++){let k=0,s=0;for(const z of Z){let b=99;for(const x of z){const d=far(x[0],c);if(d<b)b=d}if(b<=NEAR){k++;s+=b}}if(k>=3)C.push([c,k,s/k])}
-           C.sort((a,b)=>b[1]-a[1]||a[2]-b[2]||a[0]-b[0]);const pick=[];for(const x of C)if(!pick.some(o=>far(o[0],x[0])<=2*NEAR))pick.push(x);
-           return pick.filter(x=>x[0]+NEAR>=t0&&x[0]<=t0+days).sort((a,b)=>a[0]-b[0]).map(([c,k])=>{const H=Z.map(z=>z.filter(q=>far(q[0],c)<=NEAR)).filter(h=>h.length),now=T.filter(r=>far(r[0],c)<=NEAR).map(r=>r[0]);
-            return{c,k,a:c-NEAR,b:c+NEAR,n:median(H.map(h=>h.reduce((s,q)=>s+q[1][4],0))),p:median(H.flat().map(q=>q[1][5])),was:H.map(h=>h.reduce((m,q)=>far(q[0],c)<far(m[0],c)?q:m)[1][0]).sort((a,b)=>b-a),done:now.length?Math.max(...now):null}})}
           const each=p=>{const w=1/p;return w>=.95?`about ${w>=1.95||Math.abs(w-Math.round(w))<.05?Math.round(w):w.toFixed(1)} lb each`:`about ${Math.round(w*16)} oz each`};
           const kind=r=>{const s=r[3].replace("Eastern Brook Trout","Brook trout").replace(/ Trout$/," trout").replace(/^NA /,"");return s.replace(/^./,x=>x.toLowerCase())};
           /* End of the app's code. */
@@ -66,7 +56,7 @@ jobs:
           async function readNotes(){const all=await github("GET","/issues?creator="+encodeURIComponent("github-actions[bot]")+"&state=all&sort=created&direction=asc&per_page=100");
            for(const x of all){if(x.user?.login!=="github-actions[bot]")continue;const m=new RegExp("<!-- "+MARK+" (\\{.*\\}) -->").exec(x.body||"");if(m)return{number:x.number,text:x.body.slice(0,m.index).trimEnd(),notes:JSON.parse(m[1])}}return null}
           const safe=t=>t.replace(/#/g,"No. ").replace(/[@<>\[\]`*_|\\]/g," ").replace(/\s+/g," ").trim();
-          const day=n=>dstr(n*DAY),range=(w,t0)=>w.a<=t0?"now to "+day(w.b):day(w.a)+" to "+day(w.b);
+          const day=n=>dstr(n*DAY);
           const list=a=>a.length<=3?a.join(", "):a.slice(0,3).join(", ")+" and "+(a.length-3)+" more";
           async function main(){
            const p=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles"}).format(new Date()),t0=Date.parse(p+"T00:00Z")/DAY;
@@ -75,22 +65,18 @@ jobs:
            /* one line for each lake, day and kind of fish */
            const P={};for(const o of lakes)for(const r of o.p)if(r[0]>=t0-60&&r[0]<=t0+1){const id=r[0]+"|"+o.id+"|"+r[3],x=P[id]??={id,d:r[0],o,kind:kind(r),n:0,sizes:[]};x.n+=r[4];if(r[5])x.sizes.push(each(r[5]))}
            const plants=Object.values(P).sort((a,b)=>b.d-a.d||a.o.n.localeCompare(b.o.n));
-           /* very likely windows that open within a week, or are open and not yet half over, with nothing planted so far */
-           const W=lakes.flatMap(o=>expect(o.p,t0,60).filter(w=>w.k===5&&!w.done&&w.a<=t0+SOON&&w.c>=t0).map(w=>({o,w}))).sort((a,b)=>a.w.a-b.w.a||a.o.n.localeCompare(b.o.n));
            const plantLine=x=>"- **"+safe(x.o.n)+"** ("+x.o.c+"): "+fmt(x.n)+" "+safe(x.kind)+(x.sizes.length?", "+[...new Set(x.sizes)].join(" and "):"")+", planted "+day(x.d);
-           const soonLine=({o,w})=>"- **"+safe(o.n)+"** ("+o.c+"): "+range(w,t0)+", usually about "+two(w.n)+" fish";
-           const old=await readNotes(),N=old?old.notes:{seen:{},told:{},last:0},fresh=old?plants.filter(x=>!(x.id in N.seen)):[],soon=W.filter(({o,w})=>!(N.told[o.id]||[]).some(c=>Math.abs(c-w.c)<=20));
-           const why="These windows come from WDFW's records for the last five years. In testing, about 5 in 6 came true. They are estimates, not WDFW's schedule.",foot="\n\n@"+OWNER+", please don't reply to this email. Replies are posted publicly.",where=COUNTIES.join(", ").replace(/, (\w+)$/," and $1");
+           const old=await readNotes(),N={seen:old?old.notes.seen:{},last:old&&old.notes.last||t0},fresh=old?plants.filter(x=>!(x.id in N.seen)):[];
+           const foot="\n\n@"+OWNER+", please don't reply to this email. Replies are posted publicly.",where=COUNTIES.join(", ").replace(/, (\w+)$/," and $1");
            let title="",body="";
            if(!old){title="Trout alerts are on";const r=plants.filter(x=>x.d>=t0-30);
-            body="You'll get an email when WDFW reports a trout plant in "+where+" counties, and when a very likely window is about to open.\n\n**Planted in the last 30 days**\n"+(r.length?r.map(plantLine).join("\n"):"None reported.")+"\n\n**Very likely soon**\n"+(soon.length?soon.map(soonLine).join("\n")+"\n\n"+why:"Nothing in the next week.")+"\n\nPlease keep this message. The alerts use it to remember what they have already told you.";
-           }else if(fresh.length||soon.length){const names=a=>list([...new Set(a.map(x=>safe(x.o.n)))]);
-            title=fresh.length?"Stocked: "+names(fresh):"Stocking likely soon: "+names(soon);
-            body=[fresh.length&&"**Newly reported plants**\n"+fresh.map(plantLine).join("\n"),soon.length&&"**Very likely soon**\n"+soon.map(soonLine).join("\n")+"\n\n"+why].filter(Boolean).join("\n\n");
-           }else if(t0-N.last>=QUIET){title="Trout alerts are still working";body="Nothing new has been reported in "+where+" counties for "+(t0-N.last)+" days, but the daily check is running.\n\nIf GitHub emails you that this schedule will be turned off because the repository is quiet, open Actions, then Trout alerts, and choose Enable workflow."}
+            body="You'll get an email when WDFW reports a trout plant in "+where+" counties.\n\n**Planted in the last 30 days**\n"+(r.length?r.map(plantLine).join("\n"):"None reported.")+"\n\nPlease keep this message. The alerts use it to remember what they have already told you.";
+           }else if(fresh.length){title="Stocked: "+list([...new Set(fresh.map(x=>safe(x.o.n)))]);body="**Newly reported plants**\n"+fresh.map(plantLine).join("\n")
+           }else if(t0-N.last>=QUIET){title="Trout alerts are still working";body="No new plants have been reported in "+where+" counties in the last "+(t0-N.last)+" days, but the daily check is running.\n\nIf GitHub emails you that this schedule will be turned off because the repository is quiet, open Actions, then Trout alerts, and choose Enable workflow."}
            let made=null;if(title){made=await github("POST","/issues",{title,body:body+foot});N.last=t0}
            for(const x of plants)N.seen[x.id]=1;for(const id in N.seen)if(+id.split("|")[0]<t0-75)delete N.seen[id];
-           if(title)for(const{o,w}of soon)(N.told[o.id]??=[]).push(w.c);for(const id in N.told){N.told[id]=N.told[id].filter(c=>c>t0-40);if(!N.told[id].length)delete N.told[id]}
+           /* the first message once promised window alerts too */
+           if(old)old.text=old.text.replace(", and when a very likely window is about to open","");
            const home=old||{number:made.number,text:body+foot};await github("PATCH","/issues/"+home.number,{body:home.text+"\n\n<!-- "+MARK+" "+JSON.stringify(N)+" -->"});
            console.log(title?"Sent: "+title+"\n\n"+body:"Nothing new today.")}
           main().catch(e=>{console.error("::error::"+e.message);process.exitCode=1});
