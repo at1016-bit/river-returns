@@ -695,9 +695,9 @@ button:focus-visible,select:focus-visible,svg:focus-visible,summary:focus-visibl
 .warn{border-left:4px solid var(--s2);padding:2px 0 2px 12px;margin:16px 0}a{color:inherit;text-underline-offset:3px}
 .big{font:800 46px/1 "Avenir Next Condensed","Avenir Next","Arial Narrow",sans-serif;margin:20px 0 4px}.big small{font-size:22px;font-weight:600}
 .ch{font-size:17px;margin:18px 0 2px}.read{min-height:27px;font-size:15px}.read b{font-size:22px;margin-right:4px}.step{display:grid;grid-template-columns:52px 1fr 52px;gap:10px;align-items:center}.step .plain{padding:0;font-size:26px;line-height:1}.step input{width:100%;accent-color:var(--deep);height:44px}input[type=date]{display:block;width:100%;min-height:48px;margin-top:3px;border:1px solid var(--line);border-radius:6px;background:var(--page);color:var(--ink);font:inherit;font-size:16px;padding:0 8px;-webkit-appearance:none;appearance:none}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px;margin:18px 0 16px;border-bottom:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:0 8px;margin:18px 0 16px;border-bottom:1px solid var(--line)}
 .tabs button{background:none;border:0;border-bottom:4px solid transparent;padding:10px 0;min-height:44px;font-weight:600;color:var(--soft)}
-.tabs button{white-space:nowrap;font-size:17px}
+.tabs button{white-space:nowrap;font-size:clamp(14px,4.2vw,17px)}
 .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--deep)}
 select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:0 10px}
 label.f{display:block;font-size:15px;color:var(--soft)}label.f select{color:var(--ink);font-size:17px;margin-top:3px}
@@ -734,6 +734,7 @@ svg text{fill:var(--soft);font-size:13px}
 .how{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}.how h2{margin:0 0 6px}.how p{margin:0 0 6px}
 .athome #app{display:none!important}.top{display:flex;justify-content:space-between;gap:12px;align-items:center}#status{flex:1}#keep{flex:none;min-height:44px;font-size:15px}@media(min-width:600px){.tabs{display:flex;gap:26px}}.sv{margin-top:12px}.hc{background:var(--card);margin:16px -16px 0;padding:12px 16px 4px}.hc h2{margin:0 0 4px}.hc h2 button{background:none;border:0;padding:4px 0;min-height:44px;width:100%;text-align:left;color:inherit;font:700 26px/1.15 "Avenir Next Condensed","Avenir Next","Arial Narrow",sans-serif;text-decoration:underline;text-decoration-color:var(--typ-line);text-underline-offset:5px;text-decoration-thickness:1px}.hr{display:grid;grid-template-columns:92px 1fr;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 0;min-height:44px;color:inherit;font:inherit;align-items:baseline}.hr b{font-weight:600;display:block}.hr .soft{font-size:15px}
 .lg{display:block;border:0;width:calc(100% + 32px);height:3480px;margin:8px -16px 0;background:#fff}
+.lkc{border-top:1px solid var(--line)}.lkb{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 0;color:inherit;font:inherit}.lkb>span{display:block}.lkb .t{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.lkb .t b{font-size:18px;text-decoration:underline;text-decoration-color:var(--typ-line);text-underline-offset:4px}.lkb .t span{white-space:nowrap}.pl{font-weight:600;margin-top:2px}.more{padding:2px 0 14px}.more p{margin:4px 0}.tm{display:flex;gap:4px;align-items:flex-end;height:88px;margin:4px 0}.tm div{flex:1;text-align:center;font-size:13px;color:var(--soft)}.tm i{display:block;background:var(--s1);border-radius:2px 2px 0 0;margin-bottom:3px}.tm .on{color:var(--ink);font-weight:700}.tp td{white-space:normal;padding:6px 0 6px 8px;height:auto}.tp td:first-child{white-space:nowrap}input[type=search]{display:block;width:100%;min-height:48px;margin-top:3px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;font-size:17px;padding:0 10px;-webkit-appearance:none;appearance:none}
 .bar u{position:absolute;top:0;bottom:0;background:var(--typ-line);border-radius:2px;min-width:3px}
 .bar s{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;background:var(--ink)}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
@@ -750,8 +751,8 @@ details p{margin:0 0 10px}
 <body>
 <main>
 <header><h1 id="title" class="vh"></h1><label class="rv"><span class="vh">River</span><select id="river"></select></label><div class="top"><p id="status" class="soft" role="status">Loading records from the state…</p><button class="lk" id="keep" aria-pressed="false">Save this river</button></div><button id="retry" class="plain" hidden>Try again</button></header>
-<div class="tabs" role="tablist"><button role="tab" id="tHome">Today</button><button role="tab" id="tNow">Escapement</button><button role="tab" id="tFlow">Flow</button><button role="tab" id="tWx">Weather</button><button role="tab" id="tGo">Timing</button><button role="tab" id="tCmp">Compare</button></div>
-<section id="home" hidden></section>
+<div class="tabs" role="tablist"><button role="tab" id="tHome">Today</button><button role="tab" id="tNow">Escapement</button><button role="tab" id="tFlow">Flow</button><button role="tab" id="tWx">Weather</button><button role="tab" id="tGo">Timing</button><button role="tab" id="tCmp">Compare</button><button role="tab" id="tTrout">Trout</button></div>
+<section id="home" hidden></section><section id="trout" hidden></section>
 <div id="app" hidden>
 <section id="now"></section>
 <section id="gauge" hidden></section>
@@ -982,7 +983,7 @@ function best(run,o){
 /* ---------- Screens ---------- */
 function el(t,a={},...k){const e=document.createElement(t);for(const[x,v]of Object.entries(a))x==="class"?e.className=v:x.startsWith("on")?e[x]=v:x.startsWith("aria-")?e.setAttribute(x,String(v)):v===true?e.setAttribute(x,""):v!=null&&v!==false&&e.setAttribute(x,v);e.append(...k.filter(x=>x!=null&&x!==false&&x!==0));return e}
 let tab=location.hash==="#river"?"now":"home",lastTab="now";
-function draw(){const home=tab==="home";$("tHome").setAttribute("aria-selected",home);$("home").hidden=!home;document.body.classList.toggle("athome",home);if(!home)lastTab=tab;keepLabel();for(const[b,s]of[["tNow","now"],["tFlow","flow"],["tWx","wx"],["tGo","go"],["tCmp","cmp"]]){$(b).setAttribute("aria-selected",tab===s);$(s).hidden=tab!==s}liveGauge();if(home)drawHome();else if(!$("app").hidden)({now:drawNow,flow:drawFlow,wx:drawWx,go:drawGo,cmp:drawCmp})[tab]()}
+function draw(){const home=tab==="home",tr=tab==="trout";$("tHome").setAttribute("aria-selected",home);$("home").hidden=!home;$("tTrout").setAttribute("aria-selected",tr);$("trout").hidden=!tr;document.body.classList.toggle("athome",home||tr);if(!home&&!tr)lastTab=tab;keepLabel();for(const[b,s]of[["tNow","now"],["tFlow","flow"],["tWx","wx"],["tGo","go"],["tCmp","cmp"]]){$(b).setAttribute("aria-selected",tab===s);$(s).hidden=tab!==s}liveGauge();if(home)drawHome();else if(tr)drawTrout();else if(!$("app").hidden)({now:drawNow,flow:drawFlow,wx:drawWx,go:drawGo,cmp:drawCmp})[tab]()}
 const pick=k=>{S.run=k;S.origin=null;S.slots=null;S.hi=0;S.trap="";S.from=S.to=0;S.sd=null;S.sy={};tab="cmp";draw();scrollTo(0,0)};
 /* ---------- Today screen and saved spots ---------- */
 /* spots the reader chose: ["r", river name] or ["t", tide station number] */
@@ -1048,6 +1049,60 @@ function drawHome(){keepLabel();const box=$("home"),kids=[el("p",{class:"lead",s
    full?null:el("p",{class:"soft"},"To find a tide spot on a map, open Weather, then Tide chart.")));
  kids.push(el("div",{class:"sb",style:"margin-top:10px"},SPOT.length?el("button",{class:"plain",onclick:()=>{adding=!adding;drawHome()}},adding?"Done adding":"Add a spot"):null,SPOT.length?el("button",{class:"plain",onclick:()=>{editing=!editing;drawHome()}},editing?"Done":"Edit list"):null));
  box.replaceChildren(...kids)}
+/* ---------- Trout plants (WDFW Fish Plants, plus adult steelhead moved into lakes) ---------- */
+const REGION={"Eastern (Region 1)":["Asotin","Columbia","Ferry","Garfield","Lincoln","Pend Oreille","Spokane","Stevens","Walla Walla","Whitman"],"North Central (Region 2)":["Adams","Chelan","Douglas","Grant","Okanogan"],"South Central (Region 3)":["Benton","Franklin","Kittitas","Yakima"],"North Puget Sound (Region 4)":["Island","King","San Juan","Skagit","Snohomish","Whatcom"],"Southwest (Region 5)":["Clark","Cowlitz","Klickitat","Lewis","Skamania","Wahkiakum"],"Coastal and South Sound (Region 6)":["Clallam","Grays Harbor","Jefferson","Kitsap","Mason","Pacific","Pierce","Thurston"]};
+const COUNTY=Object.values(REGION).flat(),TR={area:"",win:30,q:"",open:null,all:false,full:false};try{TR.area=localStorage.getItem("troutArea")||""}catch(e){}
+const WORD={LK:"Lake",LKS:"Lakes",PD:"Pond",PDS:"Ponds",RES:"Reservoir",CR:"Creek",C:"Creek",R:"River",PRK:"Park",PK:"Park",CO:"County",LTL:"Little",LITTL:"Little",ISL:"Island",JV:"Juvenile",ADLT:"Adult",HRBR:"Harbor",EVNT:"Event",UPR:"Upper",COL:"Columbia",ST:"St.",N:"North",E:"East",W:"West",NP:"net pens"};
+const codeCounty=k=>COUNTY.find(c=>c.toUpperCase().startsWith(k.split("/")[0].trim())),CFIX={"BLACK LK (24)":"Pacific","MAYFIELD LK (26)":"Lewis","COWLITZ R @ MAYFIELD":"Lewis"};
+/* "KRESS LK (COWL)" becomes ["Kress Lake", "Cowlitz", ""]; the last part tells apart lakes that share a name */
+function lakeName(raw,county){let t=raw.replace(/\s+/g," ").trim(),c=(county||"").trim()||CFIX[t]||"",code="";t=t.replace("ROOSEVLET","ROOSEVELT").replace(/ST PRK/,"STATE PRK").replace(/ HM\b/," HOME");
+ t=t.replace(/\(([A-Z\/ ]{3,})\)?/g,(m,k)=>{const x=codeCounty(k);if(x&&k.trim().length>=3&&(x.toUpperCase()===k.trim()||k.split("/")[0].trim().length<=4)){c=c||x;return" "}return m}).replace(/\b([TS]\d\d)\b/,(m,k)=>{code=k;return" "}).replace(/\(\d\d\)/g," ").replace(/ ?(\d\d\.\d{4})\b/,(m,k)=>{code=code||k;return""}).replace(/ 0\d$/,"").replace(/\s+/g," ").trim();
+ t=t.replace(/-N$/," (North)").replace(/-S$/," (South)").replace(/@/g," at ").replace(/\s+/g," ");
+ t=t.split(" ").map((w,i)=>w.split("/").map(x=>{const b=/^\((.*)\)$/.exec(x),y=b?b[1]:x,z=WORD[y]||(/\d/.test(y)&&/-/.test(y)?y:y==="at"?"at":/^MC[A-Z]{3}/.test(y)?"Mc"+y[2]+y.slice(3).toLowerCase():y.replace(/[A-Z]+/g,q=>q[0]+q.slice(1).toLowerCase()));return b?`(${z})`:z}).join("/")).join(" ").replace(/\((\w)orth\)/i,"(North)");
+ return[t,c,code]}
+async function troutRows(){const y=new Date().getFullYear()-5,q=(id,s)=>net(`https://data.wa.gov/resource/${id}.json?$query=`+encodeURIComponent(s)).then(async r=>{if(!r.ok)throw Error("The state's site answered with error "+r.status);const j=await r.json();if(!Array.isArray(j))throw Error("The state's site sent back something unexpected");if(j.length>=40000)throw Error("More records than expected, so some would be missing");return j});
+ const[a,b]=await Promise.all([q("6fex-3r7d",`select release_start_date as d,release_location as l,county as c,species as s,number_released as n,number_of_fish_per_pound as p,facility as f where species_type='Trout/Kokanee' and number_of_fish_per_pound<=3 and number_of_fish_per_pound>0 and release_start_date>='${y}-01-01' order by release_start_date limit 40000`),
+  q("9q4e-xhag",`select date as d,plant_location as l,run as r,facility as f,sum(male_count) as m,sum(female_count) as w where event='Adult Plant Event' and species='Steelhead' and origin like 'HATCHERY%' and date>='${y}-01-01' and (plant_location like '% LK%' or plant_location like 'LK %' or plant_location like '% PD%') and not plant_location like '%RES%' and not plant_location like 'WYNOOCHEE%' and not plant_location like 'WENATCHEE%' group by date,plant_location,run,facility order by date limit 40000`)]);
+ if(a.length<100)throw Error("The state's site sent back too few records");
+ const day=d=>Date.parse(d.slice(0,10)+"T00:00Z")/DAY;
+ return[...a.map(r=>[day(r.d),r.l,(r.c||"").trim(),r.s,+r.n||0,+r.p||0,r.f||""]),...b.map(r=>[day(r.d),r.l,"",(r.r==="NA"?"":r.r+" ")+"steelhead adults",(+r.m||0)+(+r.w||0),0,r.f||""])].filter(r=>r[4]>0)}
+function troutUse(rec){const L={},multi={},cty={};for(const r of rec.rows)if(r[2])cty[r[1]]??=r[2];for(const r of rec.rows){r[2]=r[2]||cty[r[1]]||"";const[n,c,k]=TR.nm?.[r[1]+"|"+r[2]]??((TR.nm??={})[r[1]+"|"+r[2]]=lakeName(r[1],r[2]));if(k)((multi[n+"|"+c]??=new Set).add(k));r.k=[n,c,k]}
+ for(const r of rec.rows){const[n,c,k]=r.k,many=k&&multi[n+"|"+c].size>1,id=n+"|"+c+(many?"|"+k:""),o=L[id]??={id,n:n+(many?` (${k})`:""),c,p:[]};o.p.push(r)}
+ for(const id in L){L[id].p.sort((a,b)=>b[0]-a[0]);L[id].last=L[id].p[0][0]}TR.L=Object.values(L);TR.at=rec.at}
+async function loadTrout(force){if(TR.busy||(!force&&((TR.at&&Date.now()-TR.at<6*36e5)||(TR.tried&&Date.now()-TR.tried<6e4))))return;TR.busy=1;TR.tried=Date.now();TR.err="";const show=()=>{if(tab!=="trout")return;if(document.activeElement&&document.activeElement.id==="tq")troutList();else drawTrout()};
+ if(!TR.L)try{const k=await store("readonly",s=>s.get("trout1"));if(k){troutUse(k);show()}}catch(e){}
+ if(force||!TR.at||Date.now()-TR.at>=6*36e5)try{const rec={at:Date.now(),rows:await troutRows()};store("readwrite",s=>s.put({at:rec.at,rows:rec.rows},"trout1")).catch(()=>{});troutUse(rec);try{localStorage.setItem("trout","1")}catch(e){}}catch(e){TR.err=e instanceof TypeError?"The state's site didn't respond":e.message}
+ TR.busy=0;show()}
+/* average size from fish per pound */
+const each=p=>{const w=1/p;return w>=.95?`about ${w>=1.95||Math.abs(w-Math.round(w))<.05?Math.round(w):w.toFixed(1)} lb each`:`about ${Math.round(w*16)} oz each`};
+const kind=r=>{const s=r[3].replace("Eastern Brook Trout","Brook trout").replace(/ Trout$/," trout").replace(/^NA /,"");return s.replace(/^./,x=>x.toLowerCase())};
+const planted=r=>`${fmt(r[4])} ${kind(r)}${r[5]?`, ${each(r[5])}`:""}`,mill=x=>x.replace(/ (FCF)$/," collection site").split(" ").map(w=>WORD[w]||w[0]+w.slice(1).toLowerCase()).join(" ");
+function lakeMore(o){const Y=new Date(TODAY).getUTCFullYear(),yrs=[1,2,3,4,5].map(i=>Y-i),m=Array(12).fill(0),hit=Array.from({length:12},()=>new Set);for(const r of o.p){const d=new Date(r[0]*DAY),y=d.getUTCFullYear();if(yrs.includes(y)){m[d.getUTCMonth()]+=r[4]/5;hit[d.getUTCMonth()].add(y)}}
+ const top=Math.max(...m),kids=[],now=new Date(TODAY).getUTCMonth(),often=[...Array(12)].map((_,i)=>(now+i)%12).find(i=>hit[i].size>=3&&!(i===now&&o.last>=Date.UTC(Y,now,1)/DAY));
+ if(often!=null)kids.push(el("p",{},`Often stocked in ${MON[often]}: ${hit[often].size} of the last 5 years.`));
+ if(top>0)kids.push(el("p",{class:"soft"},"Usual fish per month, last 5 full years"),el("div",{class:"tm",role:"img","aria-label":"Usual fish per month: "+m.map((v,i)=>v?`${MON[i]} ${fmt(v)}`:"").filter(Boolean).join(", ")},...m.map((v,i)=>el("div",{},el("i",{style:`height:${v?Math.max(3,v/top*64):0}px`}),el("span",{class:i===now?"on":""},MON[i][0])))),el("p",{class:"soft"},`The tallest month averages ${fmt(top)} fish.`));
+ const P=TR.full?o.p:o.p.slice(0,8);kids.push(el("table",{class:"wk tp"},el("thead",{},el("tr",{},el("th",{},"Date"),el("th",{},"Fish"),el("th",{},"Size"))),el("tbody",{},...P.map(r=>el("tr",{},el("td",{},dstr(r[0]*DAY,1)),el("td",{},`${fmt(r[4])} ${kind(r)}`),el("td",{},r[5]?each(r[5]).replace(/^about | each$/g,""):"Adults"))))));
+ if(o.p.length>8)kids.push(el("button",{class:"lk",onclick:()=>{TR.full=!TR.full;troutList()}},TR.full?"Show fewer":`Show all ${o.p.length} since ${new Date(o.p.at(-1)[0]*DAY).getUTCFullYear()}`));
+ kids.push(el("p",{class:"soft",style:"margin-top:6px"},"Latest fish from "+mill(o.p[0][6])+"."));return el("div",{class:"more"},...kids)}
+function troutList(){const box=$("tlist");if(!box)return;const A=TR.area,set=REGION[A]||(A?[A]:null),q=TR.q.trim().toLowerCase(),t0=TODAY/DAY;let L=TR.L.filter(o=>!set||set.includes(o.c));
+ if(q)L=TR.L.filter(o=>o.n.toLowerCase().includes(q)||o.c.toLowerCase()===q);else L=L.filter(o=>o.last>t0-TR.win);L=[...L].sort((a,b)=>b.last-a.last||a.n.localeCompare(b.n));
+ const where=A?(REGION[A]?A.replace(/ \(.*/,"")+" region":A+" County"):"Washington",span=TR.win===365?"year":TR.win+" days",cap=TR.all||q?L.length:25,kids=[];
+ kids.push(el("p",{class:"lead"},q?`${L.length||"No"} match${L.length===1?"":"es"} since ${new Date(TODAY).getUTCFullYear()-5}`:L.length?`${L.length} water${L.length===1?"":"s"} stocked in the last ${span}`:`Nothing stocked in the last ${span}`),el("p",{class:"soft",style:"margin-bottom:8px"},q?"Searching all of Washington":where));
+ if(!L.length&&!q)kids.push(el("p",{},"Try a longer time or a wider area. Most lakes are stocked in spring and fall."));
+ for(const o of L.slice(0,q?60:cap)){const on=TR.open===o.id,same=o.p.filter(r=>r[0]===o.last),ago=t0-o.last,sum=o.p.filter(r=>r[0]>t0-TR.win).reduce((a,r)=>a+r[4],0),days=new Set(o.p.filter(r=>r[0]>t0-TR.win).map(r=>r[0])).size;
+  kids.push(el("div",{class:"lkc"},el("button",{class:"lkb","aria-expanded":on,onclick:()=>{TR.open=on?null:o.id;TR.full=false;troutList()}},el("span",{class:"t"},el("b",{},o.n),el("span",{},dstr(o.last*DAY,ago>300))),el("span",{class:"soft"},`${o.c?o.c+" County, ":""}${ago<=0?"today":ago===1?"yesterday":ago<60?ago+" days ago":Math.round(ago/30.4)+" months ago"}`),...same.map(r=>el("span",{class:"pl"},planted(r))),!q&&days>1?el("span",{class:"soft"},`${fmt(sum)} fish over ${days} days in the last ${span}`):null),on?lakeMore(o):null))}
+ if(L.length>cap)kids.push(el("button",{class:"plain",onclick:()=>{TR.all=true;troutList()}},`Show all ${L.length}`));
+ box.replaceChildren(...kids)}
+function drawTrout(){loadTrout();const box=$("trout"),kids=[],link=(u,t)=>el("a",{href:u,target:"_blank",rel:"noopener"},t);
+ if(!TR.L){box.replaceChildren(el("p",{class:"ask"},TR.err?TR.err+".":"Loading trout plants\u2026"),TR.err?el("button",{class:"plain",onclick:()=>loadTrout(true)},"Try again"):"");return}
+ kids.push(el("div",{class:"ctl"},el("label",{class:"f"},"Where",el("select",{id:"tarea",onchange:e=>{TR.area=e.target.value;TR.all=false;TR.q="";try{localStorage.setItem("troutArea",TR.area)}catch(x){}drawTrout()}},el("option",{value:""},"All of Washington"),el("optgroup",{label:"Regions"},...Object.keys(REGION).map(r=>el("option",{value:r,selected:r===TR.area},r))),el("optgroup",{label:"Counties"},...[...COUNTY].sort().map(c=>el("option",{value:c,selected:c===TR.area},c+" County"))))),
+  seg([[30,"30 days"],[90,"90 days"],[365,"1 year"]],TR.win,k=>{TR.win=k;TR.all=false},"How far back"),
+  el("label",{class:"f"},"Find a lake",el("input",{type:"search",id:"tq",value:TR.q,placeholder:"Such as Kress or Battle Ground",autocomplete:"off",oninput:e=>{TR.q=e.target.value;troutList()}}))),
+  el("div",{id:"tlist"}),el("p",{class:"warn"},"Stocked doesn\u2019t mean open. ",link(RULES,"Check WDFW\u2019s current rules")," before you go."),
+  TR.err?el("p",{class:"soft"},`${TR.err}. Showing the copy saved ${new Date(TR.at).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}.`):null,
+  el("p",{class:"soft"},"Fish of about a third of a pound or bigger. Sizes are averages. Plants can take a few days to be reported. Adult steelhead are hatchery fish moved into lakes, such as Kress and Horseshoe."),
+  el("p",{class:"soft",style:"margin-top:8px"},"From WDFW\u2019s fish plant and hatchery records at data.wa.gov. See also ",link("https://wdfw.wa.gov/fishing/reports/stocking/trout-plants","WDFW\u2019s trout plant report"),"."));
+ box.replaceChildren(...kids.flat().filter(Boolean));troutList()}
 /* ---------- Rain, sun and tides ---------- */
 const PTZ="America/Los_Angeles",WX={},dayKey=t=>new Date(t).toLocaleDateString("en-CA",{timeZone:PTZ}),clock=t=>new Date(t).toLocaleTimeString("en-US",{timeZone:PTZ,hour:"numeric",minute:"2-digit"});
 /* sunrise and sunset, worked out on the phone from NOAA's solar equations: day is "2026-12-28" */
@@ -1569,7 +1624,7 @@ function strips(M,unit){
  return box}
 
 for(const a of[PS,CO,LC,UC])$("river").append(el("optgroup",{label:a},...RIVERS.filter(r=>r.area===a).map(r=>el("option",{value:r.name,selected:r===RIVER},r.name))));
-$("river").onchange=e=>{if(tab==="home")tab=lastTab;S.td=null;S.tm=null;S.ts=null;S.map=false;RIVER=RIVERS.find(r=>r.name===e.target.value);try{localStorage.setItem("river",RIVER.name)}catch(x){}
+$("river").onchange=e=>{if(tab==="home"||tab==="trout")tab=lastTab;S.td=null;S.tm=null;S.ts=null;S.map=false;RIVER=RIVERS.find(r=>r.name===e.target.value);try{localStorage.setItem("river",RIVER.name)}catch(x){}
  D=[];Object.assign(S,{origin:null,go:null,trap:"",slots:null,hi:0,sd:null,sy:{},fy:0,ft:null,pin:null,from:0,to:0,all:false});load()};
 $("from").onchange=e=>{S.from=+e.target.value;fix("to");draw()};$("to").onchange=e=>{S.to=+e.target.value;fix("from");draw()};
 /* keep From before Through within the season */
@@ -1577,15 +1632,15 @@ function fix(o){const m=runs().find(r=>r.k===S.run).m,p=x=>(x-m+12)%12;if(S.from
 $("tFlow").onclick=()=>{tab="flow";draw()};$("tWx").onclick=()=>{tab="wx";draw()};$("tGo").onclick=()=>{tab="go";draw()};$("tNow").onclick=()=>{tab="now";draw()};$("tCmp").onclick=()=>{tab="cmp";draw()};
 $("run").onchange=e=>{S.run=e.target.value;S.origin=null;S.slots=null;S.hi=0;S.trap="";S.from=S.to=0;S.sd=null;S.sy={};draw()};
 $("trap").onchange=e=>{S.trap=e.target.value;draw()};$("jacks").onchange=e=>{S.jacks=e.target.checked;draw()};
-$("retry").onclick=load;$("tHome").onclick=()=>{tab="home";draw();if(SV.bad.length)saveSpots(false)};
+$("retry").onclick=load;$("tTrout").onclick=()=>{tab="trout";draw()};$("tHome").onclick=()=>{tab="home";draw();if(SV.bad.length)saveSpots(false)};
 /* catch up when the signal comes back */
 window.addEventListener("online",()=>{liveGauge();if(SV.bad.length)saveSpots(false)});window.addEventListener("offline",drawHomeIf);$("keep").onclick=()=>{toggleKeep("r",RIVER.name);draw()};
-draw();Promise.all(SPOT.map(hydrate)).then(drawHomeIf);load().then(()=>saveSpots(false));
+draw();Promise.all(SPOT.map(hydrate)).then(drawHomeIf);load().then(()=>saveSpots(false)).then(()=>{try{if(localStorage.getItem("trout"))loadTrout()}catch(e){}});
 /* refresh when the app is reopened after an hour or more */
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;TODAY=today();drawHomeIf();(loaded&&Date.now()-loaded>36e5?load():Promise.resolve()).then(()=>saveSpots(false))});
 if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 /* version shown at the bottom; must match the number in sw.js */
-const VER=29,vb=el("button",{class:"plain",hidden:true,onclick:()=>location.reload()},"A new version is ready. Tap to update.");
+const VER=30,vb=el("button",{class:"plain",hidden:true,onclick:()=>location.reload()},"A new version is ready. Tap to update.");
 document.body.append(el("footer",{class:"soft",style:"padding:16px 16px 32px;text-align:center"},vb,el("div",{},"Version "+VER)));
 const fresh=()=>{if(/^http/.test(location.protocol))fetch("sw.js",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=/river-returns-(\d+)"/.exec(t);vb.hidden=!(m&&+m[1]>VER)}).catch(()=>{})};
 fresh();document.addEventListener("visibilitychange",()=>{if(!document.hidden)fresh()});
