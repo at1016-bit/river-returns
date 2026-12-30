@@ -4,8 +4,12 @@
 name: Trout alerts
 on:
   schedule:
-    - cron: "23 14 * * *"   # every day at 14:23 UTC: 6:23 am in winter, 7:23 am in summer
-    - cron: "7 20 * * *"    # and at 20:07 UTC: 12:07 pm in winter, 1:07 pm in summer, in case the state's nightly update was late
+    # GitHub often starts these 5 to 9 hours late, so the first one is set early enough to reach you by morning.
+    # The state's records seem to update around 3 am. All checks share one list, so nothing is emailed twice.
+    # Times below are for winter; in summer each is an hour later.
+    - cron: "17 7 * * *"    # 11:17 pm
+    - cron: "23 14 * * *"   # 6:23 am
+    - cron: "7 20 * * *"    # 12:07 pm
   workflow_dispatch:         # adds the "Run workflow" button
 permissions:
   issues: write
