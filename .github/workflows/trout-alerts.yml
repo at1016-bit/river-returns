@@ -58,21 +58,39 @@ jobs:
            for(const x of all){if(x.user?.login!=="github-actions[bot]")continue;const m=new RegExp("<!-- "+MARK+" (\\{.*\\}) -->").exec(x.body||"");if(m)return{number:x.number,text:x.body.slice(0,m.index).trimEnd(),notes:JSON.parse(m[1])}}return null}
           const safe=t=>t.replace(/#/g,"No. ").replace(/[@<>\[\]`*_|\\]/g," ").replace(/\s+/g," ").trim();
           const day=n=>dstr(n*DAY);
+          /* average weight in pounds; adult steelhead are listed without a size, and count as big fish */
+          const BIG=3,LATE=3,LIST="https://wdfw.wa.gov/fishing/reports/stocking/trout-plants/all?region=5",lb=r=>r[5]?1/r[5]:null,big=r=>!r[5]||lb(r)>=BIG-.01;
+          /* one entry for each size, biggest first: [size, number, weight] */
+          const sizes=R=>{const m={};for(const r of R){const k=r[5]?each(r[5]).replace(/ each$/,""):"",x=m[k]??=[k,0,lb(r)??99];x[1]+=r[4]}return Object.values(m).sort((a,b)=>b[2]-a[2])};
+          /* Why a plant looks unusual for its lake, or "". On 187 real plants from 2024 to 2026 it flagged one.
+             Numbers are compared by day, with big fish, ordinary trout and steelhead kept apart. */
+          const typical=a=>{a=[...a].sort((x,y)=>x-y);return a[a.length>>1]};
+          function odd(x){const past=x.o.p.filter(r=>r[0]<x.d),group=r=>!r[5]?"steelhead":big(r)?"big fish":"trout",out=[];
+           const days=g=>{const m={};for(const r of past)if(group(r)===g)m[r[0]]=(m[r[0]]||0)+r[4];return Object.values(m)};
+           const w=Math.max(0,...x.R.map(r=>lb(r)||0)),W=past.map(r=>lb(r)||0).filter(v=>v),top=Math.max(0,...W),say=v=>each(1/v).replace(/ each$/,"");
+           if(w>15||(W.length>=5&&w>2*top&&w>=1))out.push("the fish are listed at "+say(w)+(W.length>=5?", and the biggest before were "+say(top):""));
+           for(const g of new Set(x.R.map(group))){const R=x.R.filter(r=>group(r)===g),n=R.reduce((a,r)=>a+r[4],0),D=days(g);if(D.length<3)continue;const most=Math.max(...D),mid=typical(D);
+            if(n>3*most)out.push(fmt(n)+" "+g+" is far more than its past high of "+fmt(most)+" in a day");
+            else if(g==="trout"&&D.length>=5&&n<mid/20&&R.every(r=>lb(r)<1))out.push(fmt(n)+" "+g+" is far fewer than its usual "+fmt(mid)+" or so in a day")}
+           return out.join(", and ")}
           const list=a=>a.length<=3?a.join(", "):a.slice(0,3).join(", ")+" and "+(a.length-3)+" more";
           async function main(){
            const p=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles"}).format(new Date()),t0=Date.parse(p+"T00:00Z")/DAY;
            troutUse({at:0,rows:await troutRows()});
            const lakes=TR.L.filter(o=>COUNTIES.includes(o.c));if(lakes.length<3)throw Error("Hardly any lakes were found, so the state's records may have changed");
            /* one line for each lake, day and kind of fish */
-           const P={};for(const o of lakes)for(const r of o.p)if(r[0]>=t0-60&&r[0]<=t0+1){const id=r[0]+"|"+o.id+"|"+r[3],x=P[id]??={id,d:r[0],o,kind:kind(r),n:0,sizes:[]};x.n+=r[4];if(r[5])x.sizes.push(each(r[5]))}
-           const plants=Object.values(P).sort((a,b)=>b.d-a.d||a.o.n.localeCompare(b.o.n));
-           const plantLine=x=>"- **"+safe(x.o.n)+"** ("+x.o.c+"): "+fmt(x.n)+" "+safe(x.kind)+(x.sizes.length?", "+[...new Set(x.sizes)].join(" and "):"")+", planted "+day(x.d);
-           const old=await readNotes(),N={seen:old?old.notes.seen:{},last:old&&old.notes.last||t0},fresh=old?plants.filter(x=>!(x.id in N.seen)):[];
-           const foot="\n\n@"+OWNER+", please don't reply to this email. Replies are posted publicly.",where=COUNTIES.join(", ").replace(/, (\w+)$/," and $1");
+           const P={};for(const o of lakes)for(const r of o.p)if(r[0]>=t0-60&&r[0]<=t0+1){const id=r[0]+"|"+o.id+"|"+r[3],x=P[id]??={id,d:r[0],o,kind:kind(r),n:0,R:[]};x.n+=r[4];x.R.push(r)}
+           const plants=Object.values(P).sort((a,b)=>b.d-a.d||a.o.n.localeCompare(b.o.n)),isBig=x=>x.R.some(big);
+           /* a delay is blamed on the report only if these checks have been running */
+           const plantLine=(x,ran)=>{const Z=sizes(x.R),late=t0-x.d,why=odd(x);return"- **"+safe(x.o.n)+"** ("+x.o.c+"): "+fmt(x.n)+" "+safe(x.kind)+(Z.length>1?" ("+Z.map(z=>fmt(z[1])+" at "+z[0]).join(", ")+")":Z[0][0]?", "+Z[0][0]+" each":"")+", planted "+day(x.d)+(ran!=null&&late>=LATE?t0-ran<=1?", reported "+late+" days later":", "+late+" days ago":"")+(why?"\n  - **Unusual for this lake, so check with WDFW:** "+why+".":"")};
+           const old=await readNotes(),N={ran:t0,seen:old?old.notes.seen:{},last:old&&old.notes.last||t0},fresh=old?plants.filter(x=>!(x.id in N.seen)):[];
+           const foot="\n\n[See WDFW's trout plant list]("+LIST+")\n\n@"+OWNER+", please don't reply to this email. Replies are posted publicly.",where=COUNTIES.join(", ").replace(/, (\w+)$/," and $1");
            let title="",body="";
            if(!old){title="Trout alerts are on";const r=plants.filter(x=>x.d>=t0-30);
-            body="You'll get an email when WDFW reports a trout plant in "+where+" counties.\n\n**Planted in the last 30 days**\n"+(r.length?r.map(plantLine).join("\n"):"None reported.")+"\n\nPlease keep this message. The alerts use it to remember what they have already told you.";
-           }else if(fresh.length){title="Stocked: "+list([...new Set(fresh.map(x=>safe(x.o.n)))]);body="**Newly reported plants**\n"+fresh.map(plantLine).join("\n")
+            body="You'll get an email when WDFW reports a trout plant in "+where+" counties.\n\n**Planted in the last 30 days**\n"+(r.length?r.map(x=>plantLine(x)).join("\n"):"None reported.")+"\n\nPlease keep this message. The alerts use it to remember what they have already told you.";
+           }else if(fresh.length){const ran=old.notes.ran??t0,B=fresh.filter(isBig),O=fresh.filter(x=>!isBig(x)),names=L=>[...new Set(L.map(x=>safe(x.o.n)))],lines=L=>L.map(x=>plantLine(x,ran)).join("\n"),rest=names(O).filter(n=>!names(B).includes(n));
+            title=B.length?"Big fish stocked: "+list(names(B))+(rest.length?". Also stocked: "+list(rest):""):"Stocked: "+list(names(O));
+            body=B.length?"**Big fish, averaging 3 lb or more**\n"+lines(B)+(O.length?"\n\n**Other new plants**\n"+lines(O):""):"**Newly reported plants**\n"+lines(O)
            }else if(t0-N.last>=QUIET){title="Trout alerts are still working";body="No new plants have been reported in "+where+" counties in the last "+(t0-N.last)+" days, but the daily checks are running.\n\nIf GitHub emails you that this schedule will be turned off because the repository is quiet, open Actions, then Trout alerts, and choose Enable workflow."}
            let made=null;if(title){made=await github("POST","/issues",{title,body:body+foot});N.last=t0}
            for(const x of plants)N.seen[x.id]=1;for(const id in N.seen)if(+id.split("|")[0]<t0-75)delete N.seen[id];
