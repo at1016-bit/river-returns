@@ -1141,7 +1141,7 @@ function troutUse(rec){const L={},multi={},cty={};for(const r of rec.rows)if(r[2
  for(const r of rec.rows){const[n,c,k]=r.k,many=k&&multi[n+"|"+c].size>1,id=n+"|"+c+(many?"|"+k:""),o=L[id]??={id,n:n+(many?` (${k})`:""),c,p:[]};o.p.push(r)}
  for(const id in L){L[id].p.sort((a,b)=>b[0]-a[0]);L[id].last=L[id].p[0][0]}TR.L=Object.values(L);TR.at=rec.at}
 async function loadTrout(force){if(TR.busy||(!force&&((TR.at&&Date.now()-TR.at<6*36e5)||(TR.tried&&Date.now()-TR.tried<6e4))))return;TR.busy=1;TR.tried=Date.now();TR.err="";const show=()=>{if(tab==="home")return drawHome();if(tab!=="trout")return;if(document.activeElement&&document.activeElement.id==="tq"){troutAge();troutList()}else drawTrout()};
- if(!TR.L)try{const k=await store("readonly",s=>s.get("trout1"));if(k){troutUse(k);show()}}catch(e){}
+ if(!TR.L)try{const k=await store("readonly",s=>s.get("trout1"));if(k){troutUse(k);look(1);show()}}catch(e){}
  if(force||!TR.at||Date.now()-TR.at>=6*36e5)try{const rec={at:Date.now(),rows:await troutRows()};store("readwrite",s=>s.put({at:rec.at,rows:rec.rows},"trout1")).catch(()=>{});troutUse(rec);try{localStorage.setItem("trout","1")}catch(e){}}catch(e){TR.err=e instanceof TypeError?"The state's site didn't respond":e.message}
  TR.busy=0;show()}
 /* When a lake is likely to be stocked next. For each coming date, count how many of the last 5 years had a plant within 10 days of it,
@@ -1168,11 +1168,20 @@ function lakeMore(o){const Y=new Date(TODAY).getUTCFullYear(),yrs=[1,2,3,4,5].ma
  if(X.length)kids.push(el("table",{class:"wk tp ex"},el("thead",{},el("tr",{},el("th",{},"Window"),el("th",{},"Chance"),el("th",{},"Usual fish"))),el("tbody",{},...X.map(w=>el("tr",{},el("td",{},due(w)),el("td",{},w.done?"Stocked "+dstr(w.done*DAY):late(w)?"Not reported yet":LEVEL[w.k]),el("td",{},round2(w.n)))))));
  else kids.push(el("p",{class:"soft"},"No steady pattern in the last 5 years, so there's no estimate."));
  if(top>0)kids.push(el("p",{class:"soft"},"Usual fish per month, last 5 full years"),el("div",{class:"tm",role:"img","aria-label":"Usual fish per month: "+m.map((v,i)=>v?`${MON[i]} ${fmt(v)}`:"").filter(Boolean).join(", ")},...m.map((v,i)=>el("div",{},el("i",{style:`height:${v?Math.max(3,v/top*64):0}px`}),el("span",{class:i===now?"on":""},MON[i][0])))),el("p",{class:"soft"},`The tallest month averages ${fmt(top)} fish.`));
- const P=TR.full?o.p:o.p.slice(0,8);kids.push(el("table",{class:"wk tp"},el("thead",{},el("tr",{},el("th",{},"Date"),el("th",{},"Fish"),el("th",{},"Size"))),el("tbody",{},...P.map(r=>el("tr",{},el("td",{},dstr(r[0]*DAY,1)),el("td",{},`${fmt(r[4])} ${kind(r)}`),el("td",{},r[5]?each(r[5]).replace(/^about | each$/g,""):"Adults"))))));
+ const P=TR.full?o.p:o.p.slice(0,8);kids.push(el("table",{class:"wk tp"},el("thead",{},el("tr",{},el("th",{},"Date"),el("th",{},"Fish"),el("th",{},"Size"))),el("tbody",{},...P.map(r=>el("tr",{},el("td",{},dstr(r[0]*DAY,1),lateNew(r)?el("span",{class:"tag new"},"New"):null),el("td",{},`${fmt(r[4])} ${kind(r)}`),el("td",{},r[5]?each(r[5]).replace(/^about | each$/g,""):"Adults"))))));
  if(o.p.length>8)kids.push(el("button",{class:"lk",onclick:()=>{TR.full=!TR.full;troutList()}},TR.full?"Show fewer":`Show all ${o.p.length} since ${new Date(o.p.at(-1)[0]*DAY).getUTCFullYear()}`));
  kids.push(el("p",{class:"soft",style:"margin-top:6px"},"Latest fish from "+mill(o.p[0][6])+"."));return el("div",{class:"more"},...kids)}
 /* the reader's own lakes sit above the rest whatever area is chosen; NEWD = days a plant counts as new */
-const NEWD=7,isNew=o=>TODAY/DAY-o.last<=NEWD,newTag=o=>isNew(o)?el("span",{class:"tag new"},"New"):null,mine=()=>[...new Set(FAV.map(lakeOf).filter(Boolean))];
+const NEWD=7;
+/* WDFW sometimes posts a plant days or weeks late. The phone remembers the plants from the last 60 days that Trout has shown, with the
+   day each was first shown, so a late one counts as new for LATED days. 0 = already there when this list was started. */
+const LATED=3,KEEPD=60,pid=r=>r[0]+"|"+r[1]+"|"+r[3];let SEEN=null;try{const x=JSON.parse(localStorage.getItem("plantsSeen"));if(x&&typeof x==="object"&&!Array.isArray(x))SEEN=x}catch(e){}
+function look(start){const t0=TODAY/DAY,first=!SEEN;if(!TR.L||(start&&!first))return;SEEN??={};let ch=first;
+ for(const o of TR.L)for(const r of o.p){if(r[0]<t0-KEEPD)break;const k=pid(r);if(!(k in SEEN)){SEEN[k]=first?0:t0;ch=true}}
+ for(const k in SEEN)if(+k.split("|")[0]<t0-KEEPD){delete SEEN[k];ch=true}
+ if(ch)try{localStorage.setItem("plantsSeen",JSON.stringify(SEEN))}catch(e){}}
+/* posted late: older than NEWD days, but new to this phone */
+const lateNew=r=>{const t0=TODAY/DAY,f=SEEN&&SEEN[pid(r)];return f>0&&t0-r[0]>NEWD&&t0-f<LATED},isNew=o=>TODAY/DAY-o.last<=NEWD||o.p.some(lateNew),newTag=o=>isNew(o)?el("span",{class:"tag new"},"New"):null,mine=()=>[...new Set(FAV.map(lakeOf).filter(Boolean))];
 const missing=()=>FAV.filter(id=>!lakeOf(id)).map(id=>id.split("|")[0]);
 function troutAge(){const p=$("tage");if(p)p.replaceChildren(TR.busy?"Checking for new plants\u2026":"Records loaded ",TR.busy?"":aged(TR.at,OLD.trout))}
 function expectList(box){const A=TR.area,set=REGION[A]||(A?[A]:null),q=TR.q.trim().toLowerCase(),t0=TODAY/DAY,kids=[];let L=TR.L.filter(o=>q?o.n.toLowerCase().includes(q)||o.c.toLowerCase()===q:!set||set.includes(o.c));
@@ -1189,11 +1198,11 @@ function expectList(box){const A=TR.area,set=REGION[A]||(A?[A]:null),q=TR.q.trim
  kids.push(...X.slice(0,q?80:cap).map(card));
  if(X.length>cap)kids.push(el("button",{class:"plain",onclick:()=>{TR.all=true;troutList()}},`Show all ${X.length}`));
  box.replaceChildren(...kids)}
-function troutList(){const box=$("tlist");if(!box)return;if(TR.view==="ahead")return expectList(box);const A=TR.area,set=REGION[A]||(A?[A]:null),q=TR.q.trim().toLowerCase(),t0=TODAY/DAY;let L=TR.L.filter(o=>!set||set.includes(o.c));
+function troutList(){const box=$("tlist");if(!box)return;if(TR.view==="ahead")return expectList(box);look();const A=TR.area,set=REGION[A]||(A?[A]:null),q=TR.q.trim().toLowerCase(),t0=TODAY/DAY;let L=TR.L.filter(o=>!set||set.includes(o.c));
  if(q)L=TR.L.filter(o=>o.n.toLowerCase().includes(q)||o.c.toLowerCase()===q);else L=L.filter(o=>o.last>t0-TR.win);const byDay=(a,b)=>b.last-a.last||a.n.localeCompare(b.n),F=q?[]:mine().sort(byDay),all=L.length,both=L.filter(o=>F.includes(o)).length;L=L.filter(o=>!F.includes(o)).sort(byDay);
  const where=A?(REGION[A]?A.replace(/ \(.*/,"")+" region":A+" County"):"Washington",span=TR.win===365?"year":TR.win+" days",cap=TR.all||q?L.length:25,kids=[];
- const card=o=>{const on=TR.open===o.id,same=o.p.filter(r=>r[0]===o.last),ago=t0-o.last,sum=o.p.filter(r=>r[0]>t0-TR.win).reduce((a,r)=>a+r[4],0),days=new Set(o.p.filter(r=>r[0]>t0-TR.win).map(r=>r[0])).size;
-  return el("div",{class:"lkc"},el("button",{class:"lkb","aria-expanded":on,onclick:()=>{TR.open=on?null:o.id;TR.full=false;troutList()}},el("span",{class:"t"},el("span",{},el("b",{},o.n),newTag(o)),el("span",{},dstr(o.last*DAY,ago>300))),el("span",{class:"soft"},`${o.c?o.c+" County, ":""}${ago<=0?"today":ago===1?"yesterday":ago<60?ago+" days ago":Math.round(ago/30.4)+" months ago"}`),...same.map(r=>el("span",{class:"pl"},planted(r))),!q&&days>1?el("span",{class:"soft"},`${fmt(sum)} fish over ${days} days in the last ${span}`):null),on?lakeMore(o):null)};
+ const card=o=>{const on=TR.open===o.id,same=o.p.filter(r=>r[0]===o.last),older=o.p.filter(r=>r[0]!==o.last&&lateNew(r)),ago=t0-o.last,sum=o.p.filter(r=>r[0]>t0-TR.win).reduce((a,r)=>a+r[4],0),days=new Set(o.p.filter(r=>r[0]>t0-TR.win).map(r=>r[0])).size;
+  return el("div",{class:"lkc"},el("button",{class:"lkb","aria-expanded":on,onclick:()=>{TR.open=on?null:o.id;TR.full=false;troutList()}},el("span",{class:"t"},el("span",{},el("b",{},o.n),newTag(o)),el("span",{},dstr(o.last*DAY,ago>300))),el("span",{class:"soft"},`${o.c?o.c+" County, ":""}${ago<=0?"today":ago===1?"yesterday":ago<60?ago+" days ago":Math.round(ago/30.4)+" months ago"}${same.some(lateNew)?", just posted":""}`),...same.map(r=>el("span",{class:"pl"},planted(r))),...older.map(r=>el("span",{class:"pl"},`Just posted: ${planted(r)}, planted ${dstr(r[0]*DAY)}`)),!q&&days>1?el("span",{class:"soft"},`${fmt(sum)} fish over ${days} days in the last ${span}`):null),on?lakeMore(o):null)};
  if(F.length){const gone=missing();kids.push(el("h2",{class:"lkh"},"Your lakes"),...F.map(card));if(gone.length)kids.push(el("p",{class:"soft"},`No plants in the last 5 years at ${gone.join(", ")}.`))}
  else if(!q)kids.push(el("p",{class:"soft",style:"margin-top:14px"},"To keep a lake at the top of this list, tap it and choose Add to Today."));
  kids.push(el("p",{class:"lead"},q?`${L.length||"No"} match${L.length===1?"":"es"} since ${new Date(TODAY).getUTCFullYear()-5}`:all?`${all} water${all===1?"":"s"} stocked in the last ${span}`:`Nothing stocked in the last ${span}`),el("p",{class:"soft",style:"margin-bottom:8px"},q?"Searching all of Washington":where+(both?`, including ${both} of yours above`:"")));
@@ -1209,7 +1218,7 @@ function drawTrout(){loadTrout();const box=$("trout"),kids=[],link=(u,t)=>el("a"
   el("p",{class:"soft",id:"tage",style:"margin-top:10px"}),el("div",{id:"tlist"}),TR.view==="ahead"?el("p",{class:"warn"},"These are estimates from past dates, not WDFW’s schedule. Weather, roads and hatchery supply can change plans."):null,el("p",{class:"warn"},"Stocked doesn\u2019t mean open. ",link(RULES,"Check WDFW\u2019s current rules")," before you go."),
   TR.view==="ahead"?el("p",{class:"soft",style:"margin-bottom:8px"},"Tested on 2016 to 2025: very likely windows came true 84% of the time, likely ones 65% and possible ones 45%. About a third of plants came outside any window, so check recent plants too."):null,
   TR.err?el("p",{class:"soft"},`${TR.err}. Showing the copy saved ${new Date(TR.at).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}.`):null,
-  el("p",{class:"soft"},"Fish of about a third of a pound or bigger. Sizes are averages. Plants can take a few days to be reported. Adult steelhead are hatchery fish moved into lakes, such as Kress and Horseshoe."),
+  el("p",{class:"soft"},"Fish of about a third of a pound or bigger. Sizes are averages. New marks plants from the last 7 days, and older ones WDFW posted since you last looked. Adult steelhead are hatchery fish moved into lakes, such as Kress and Horseshoe."),
   el("p",{class:"soft",style:"margin-top:8px"},"From WDFW\u2019s fish plant and hatchery records at data.wa.gov. See also ",link("https://wdfw.wa.gov/fishing/reports/stocking/trout-plants","WDFW\u2019s trout plant report"),"."));
  box.replaceChildren(...kids.flat().filter(Boolean));troutAge();troutList()}
 /* ---------- Rain, sun and tides ---------- */
@@ -1772,7 +1781,7 @@ draw();Promise.all(SPOT.map(hydrate)).then(drawHomeIf);load().then(()=>saveSpots
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;TODAY=today();if(okLine)statusLine();drawHomeIf();(loaded&&Date.now()-loaded>36e5?load():Promise.resolve()).then(()=>saveSpots(false))});
 if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 /* version shown at the bottom; must match the number in sw.js */
-const VER=36,vb=el("button",{class:"plain",hidden:true,onclick:()=>location.reload()},"A new version is ready. Tap to update.");
+const VER=37,vb=el("button",{class:"plain",hidden:true,onclick:()=>location.reload()},"A new version is ready. Tap to update.");
 document.body.append(el("footer",{class:"soft",style:"padding:16px 16px 32px;text-align:center"},vb,el("div",{},"Version "+VER)));
 const fresh=()=>{if(/^http/.test(location.protocol))fetch("sw.js",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=/river-returns-(\d+)"/.exec(t);vb.hidden=!(m&&+m[1]>VER)}).catch(()=>{})};
 fresh();document.addEventListener("visibilitychange",()=>{if(!document.hidden)fresh()});
